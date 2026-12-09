@@ -13,20 +13,28 @@
   <iframe id="site" title="fun schedules — fun run" src="web-un-schedules.html"></iframe>
   <script>
     const frame = document.getElementById("site");
+
+    function removeActiveLinks(doc) {
+      doc.querySelectorAll("a[href], [onclick]").forEach((element) => {
+        if (element.tagName === "A") {
+          element.removeAttribute("target");
+          element.setAttribute("href", "./");
+        }
+        if (element.hasAttribute("onclick")) {
+          element.removeAttribute("onclick");
+        }
+      });
+    }
+
     frame.addEventListener("load", () => {
       try {
         const doc = frame.contentDocument;
         if (!doc) return;
-        doc.querySelectorAll('a[href]').forEach((link) => {
-          const href = link.getAttribute("href") || "";
-          if (/jadwallari\.id/i.test(href)) {
-            link.removeAttribute("target");
-            link.setAttribute("href", "./");
-          }
-        });
-      } catch (_) {
-        // Fallback jika browser membatasi akses frame.
-      }
+        removeActiveLinks(doc);
+
+        const observer = new MutationObserver(() => removeActiveLinks(doc));
+        observer.observe(doc.body, { childList: true, subtree: true, attributes: true });
+      } catch (_) {}
     });
   </script>
 </body>
