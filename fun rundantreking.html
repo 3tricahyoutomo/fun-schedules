@@ -1,0 +1,2838 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>fun schedules — Portal Jadwal Fun Run &amp; Fun Trekking</title>
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --ink: #161a18;
+      --muted: #58615b;
+      --line: rgba(22, 26, 24, 0.12);
+      --accent: #1b4332;
+      --accent-soft: rgba(27, 67, 50, 0.09);
+      --secondary: #c45c2e;
+      --secondary-soft: rgba(196, 92, 46, 0.14);
+    }
+
+    /* Tema khusus rubrik Fun Run: energi jalan raya & lari cepat */
+    body.theme-fun-run {
+      --bg: #f5f7fa;
+      --ink: #121826;
+      --muted: #526071;
+      --line: rgba(18, 24, 38, 0.12);
+      --accent: #0f4c81;
+      --accent-soft: rgba(15, 76, 129, 0.10);
+      --secondary: #e05a2b;
+      --secondary-soft: rgba(224, 90, 43, 0.14);
+    }
+
+    /* Tema khusus rubrik Fun Trekking: alam hutan, kontur gunung & pendakian */
+    body.theme-fun-trekking {
+      --bg: #f7f6f2;
+      --ink: #161a18;
+      --muted: #58615b;
+      --line: rgba(22, 26, 24, 0.12);
+      --accent: #1b4332;
+      --accent-soft: rgba(27, 67, 50, 0.09);
+      --secondary: #c45c2e;
+      --secondary-soft: rgba(196, 92, 46, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-x: clip;
+      position: relative;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    #topo-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--ink);
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      flex: 0 0 32px;
+    }
+
+    .brand-logo svg {
+      width: 32px;
+      height: 32px;
+      display: block;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn.is-active,
+    .nav-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .hero {
+      padding: 18px 0 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kicker {
+      margin: 0 0 3px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.18;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    .h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .hint {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 12px;
+      min-width: 96px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .stat span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Bar rubrik berdampingan: fun run & Fun Trekking */
+    .rubric-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 4px 0 12px;
+    }
+
+    .rubric-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rubric-btn {
+      appearance: none;
+      border: 1.5px solid var(--line);
+      background: var(--surface-solid);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+
+    .rubric-btn[data-rubric="fun-run"] {
+      border-color: rgba(15, 76, 129, 0.35);
+    }
+
+    .rubric-btn[data-rubric="fun-run"].is-active,
+    .rubric-btn[data-rubric="fun-run"]:hover {
+      background: #0f4c81;
+      border-color: #0f4c81;
+      color: #ffffff;
+    }
+
+    .rubric-btn[data-rubric="fun-trekking"] {
+      border-color: rgba(27, 67, 50, 0.35);
+    }
+
+    .rubric-btn[data-rubric="fun-trekking"].is-active,
+    .rubric-btn[data-rubric="fun-trekking"]:hover {
+      background: #1b4332;
+      border-color: #1b4332;
+      color: #ffffff;
+    }
+
+    .rubric-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(22, 26, 24, 0.08);
+    }
+
+    .rubric-btn.is-active .rubric-badge,
+    .rubric-btn:hover .rubric-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .rubric-banner {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rubric-banner strong {
+      font-size: 13px;
+      color: var(--accent);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .input,
+    .select {
+      height: 34px;
+      padding: 0 10px;
+      font-size: 12.5px;
+      color: var(--ink);
+      background: var(--surface-solid);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+    }
+
+    .input {
+      flex: 1 1 220px;
+      min-width: 170px;
+    }
+
+    .select {
+      min-width: 125px;
+    }
+
+    .btn-ghost,
+    .btn-primary,
+    .chip-btn {
+      appearance: none;
+      font-size: 12px;
+      border-radius: 7px;
+      padding: 6px 11px;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--surface-solid);
+      color: var(--ink);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .btn-ghost:hover,
+    .chip-btn:hover,
+    .chip-btn.is-active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .link-btn {
+      appearance: none;
+      border: none;
+      background: none;
+      color: var(--secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+    }
+
+    .borderless-map {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: transparent;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      border-radius: 10px;
+    }
+
+    .map-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-tooltip {
+      position: absolute;
+      z-index: 420;
+      pointer-events: none;
+      display: none;
+      background: rgba(22, 26, 24, 0.92);
+      color: #ffffff;
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      max-width: 250px;
+    }
+
+    .map-controls {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 420;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .map-ctl {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 2px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .filter-bar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .city-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .city-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 12px;
+    }
+
+    .city-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .city-name {
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .city-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .event-mini-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .event-mini-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed rgba(22, 26, 24, 0.08);
+      font-size: 12px;
+    }
+
+    .event-mini-title {
+      font-weight: 600;
+    }
+
+    .event-mini-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .event-link {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .pagination {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--line);
+      margin: 24px 0;
+    }
+
+    .cal-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .year-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .yr-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .yr-btn.is-active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--secondary);
+    }
+
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .month-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px;
+    }
+
+    .month-title {
+      text-align: center;
+      font-weight: 700;
+      font-size: 12.5px;
+      margin-bottom: 6px;
+    }
+
+    .dow-row,
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+    }
+
+    .dow {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      padding-bottom: 3px;
+    }
+
+    .day-cell {
+      height: 24px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      border-radius: 50%;
+    }
+
+    .day-marked {
+      appearance: none;
+      border: 1.5px solid var(--secondary);
+      background: var(--secondary-soft);
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .day-marked:hover,
+    .day-marked:focus-visible {
+      background: var(--secondary);
+      color: #ffffff;
+      transform: scale(1.08);
+      outline: none;
+    }
+
+    .service-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .packages {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .pkg-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pkg-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pkg-code {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--secondary);
+      letter-spacing: 0.04em;
+    }
+
+    .pkg-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pkg-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .booking-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .booking-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .booking-result {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .footer {
+      margin-top: 22px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .detail-page {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-y: auto;
+      padding: 14px 16px 36px;
+    }
+
+    .detail-page[hidden] {
+      display: none;
+    }
+
+    .detail-topbar {
+      max-width: 1120px;
+      margin: 0 auto 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .detail-nav-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .route-switcher-bar {
+      max-width: 1120px;
+      margin: 0 auto 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .route-switcher-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 74px;
+      overflow-y: auto;
+    }
+
+    .detail-grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .detail-title {
+      margin: 2px 0 4px;
+      font-size: 21px;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    .detail-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .metric-box {
+      background: var(--surface-solid);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .metric-box span {
+      display: block;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .metric-box strong {
+      font-size: 14px;
+      color: var(--accent);
+    }
+
+    .detail-events {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .detail-ev-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .detail-ev-title {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .detail-ev-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .detail-ev-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .terrain-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .terrain-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .terrain-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .terrain-stage {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      border-radius: 8px;
+      background: #efede6;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .terrain-stage:active {
+      cursor: grabbing;
+    }
+
+    #terrain-3d-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .terrain-hud {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      background: rgba(22, 26, 24, 0.82);
+      color: #ffffff;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    .ridge-wrap {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+
+    .ridge-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    #ridge-canvas {
+      width: 100%;
+      height: 78px;
+      display: block;
+      border-radius: 6px;
+      background: var(--bg);
+    }
+
+    .webgis-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .webgis-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .webgis-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .webgis-stage {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #e9ece4;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .webgis-pin {
+      width: 22px;
+      height: 22px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      background: var(--secondary);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(22, 26, 24, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .webgis-pin.is-peak {
+      background: var(--accent);
+    }
+
+    .webgis-pin span {
+      transform: rotate(45deg);
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .webgis-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .webgis-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .webgis-swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch-line {
+      width: 16px;
+      height: 4px;
+      border-radius: 2px;
+      background: #38bdf8;
+      border: 1px solid var(--accent);
+    }
+
+    .swatch-pin {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--secondary);
+      border: 1px solid #ffffff;
+      box-shadow: 0 0 0 1px rgba(22, 26, 24, 0.25);
+    }
+
+    .swatch-peak {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .waypoint-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+      .months-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .packages {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        padding: 12px 12px 28px;
+      }
+      .brand {
+        font-size: 16px;
+      }
+      h1 {
+        font-size: 20px;
+      }
+      .city-list {
+        grid-template-columns: 1fr;
+      }
+      .months-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .borderless-map {
+        height: 280px;
+      }
+      .terrain-stage,
+      .webgis-stage {
+        height: 255px;
+      }
+    }
+  </style>
+</head>
+<body class="theme-fun-trekking">
+  <!-- Latar belakang kontur topografi -->
+  <canvas id="topo-bg" aria-hidden="true"></canvas>
+
+  <div class="shell">
+    <!-- Header navigasi utama -->
+    <header class="topbar">
+      <button type="button" class="brand" id="brand-home-btn" title="Kembali ke Semua Rubrik">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="54" y="6" width="12" height="14" rx="1.5" fill="currentColor"/>
+            <rect x="37" y="9" width="8" height="12" rx="1.5" transform="rotate(-14 37 9)" fill="currentColor"/>
+            <rect x="75" y="7" width="8" height="12" rx="1.5" transform="rotate(14 75 7)" fill="currentColor"/>
+            <path d="M51 24 A41 41 0 1 0 84 31 L74 41 A27 27 0 1 1 51 38 Z" fill="currentColor"/>
+            <path d="M88 35 L98 45 L58 84 L36 62 L46 52 L58 64 Z" fill="currentColor"/>
+            <rect x="14" y="57" width="14" height="8" rx="1.5" fill="currentColor"/>
+            <rect x="96" y="57" width="14" height="8" rx="1.5" fill="currentColor"/>
+            <rect x="56" y="99" width="8" height="13" rx="1.5" fill="currentColor"/>
+            <rect x="33" y="93" width="8" height="12" rx="1.5" transform="rotate(28 33 93)" fill="currentColor"/>
+            <circle cx="96" cy="96" r="7" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M93.8 99.2V93.2H96.5C97.8 93.2 98.5 93.8 98.5 94.9C98.5 95.8 98 96.4 97.1 96.6L98.7 99.2H97.2L95.8 96.8H95V99.2H93.8ZM95 95.8H96.3C97 95.8 97.3 95.5 97.3 94.9C97.3 94.4 97 94.1 96.3 94.1H95V95.8Z" fill="currentColor"/>
+          </svg>
+        </span>
+        <span>fun schedules</span>
+      </button>
+      <nav class="nav" aria-label="Navigasi utama">
+        <button type="button" class="nav-btn is-active" data-target="sec-peta">Peta</button>
+        <button type="button" class="nav-btn" data-target="sec-kalender">Kalender</button>
+        <button type="button" class="nav-btn" data-target="sec-layanan">Layanan Foto dokumentasi</button>
+      </nav>
+    </header>
+
+    <!-- Bagian judul utama & ringkasan statistik -->
+    <section class="hero" id="sec-peta">
+      <div>
+        <p class="kicker" id="hero-kicker">FUN SCHEDULES</p>
+        <h1 id="hero-title">Fun Trekking</h1>
+      </div>
+      <div class="stats" role="list">
+        <div class="stat" role="listitem">
+          <strong id="stat-events">0</strong>
+          <span id="stat-events-label">Event</span>
+        </div>
+        <div class="stat" role="listitem">
+          <strong id="stat-cities">0</strong>
+          <span id="stat-cities-label">Kota</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pilihan rubrik berdampingan: fun run & Fun Trekking -->
+    <div class="rubric-bar" aria-label="Pilihan rubrik halaman">
+      <div class="rubric-tabs" role="tablist" aria-label="Rubrik Fun Run dan Fun Trekking">
+        <button type="button" role="tab" class="rubric-btn" data-rubric="fun-run" aria-selected="false">
+          <span>fun run</span>
+          <span class="rubric-badge" id="badge-fun-run">0</span>
+        </button>
+        <button type="button" role="tab" class="rubric-btn is-active" data-rubric="fun-trekking" aria-selected="true">
+          <span>Fun Trekking</span>
+          <span class="rubric-badge" id="badge-fun-trekking">0</span>
+        </button>
+      </div>
+      <span class="hint" id="rubric-route-hint">Halaman aktif: #/fun-trekking</span>
+    </div>
+
+    <div class="rubric-banner" id="rubric-banner">
+      <div>
+        <strong id="banner-rubric-title">Rubrik Fun Trekking</strong>
+        <p class="hint" id="banner-rubric-desc">Jadwal jalur gunung, trail run, skyrun, peta WebGIS, profil elevasi &amp; medan 3D isometrik (2026–2027).</p>
+      </div>
+      <button type="button" class="btn-ghost" id="switch-rubric-cta">Buka Halaman fun run &rarr;</button>
+    </div>
+
+    <!-- Filter, peta overview, dan direktori kota/jalur -->
+    <section aria-label="Direktori dan Peta">
+      <div class="toolbar">
+        <input id="search-input" type="search" class="input" placeholder="Cari event, kota, gunung, atau kategori..." aria-label="Cari event atau kota" />
+        <select id="jenis-select" class="select" aria-label="Filter jenis event">
+          <option value="">Semua Jenis</option>
+        </select>
+        <select id="tahun-select" class="select" aria-label="Filter tahun">
+          <option value="">Semua Tahun</option>
+          <option value="2026">2026</option>
+          <option value="2027">2027</option>
+        </select>
+        <select id="basemap-select" class="select" aria-label="Pilih basemap peta">
+          <option value="vector">Basemap: Vektor</option>
+          <option value="esri-street">Esri Street</option>
+          <option value="esri-topo">Esri Topo</option>
+          <option value="esri-imagery">Esri Imagery</option>
+          <option value="osm">OpenStreetMap</option>
+        </select>
+        <button type="button" id="load-gpx-btn" class="btn-ghost" title="Muat file .gpx, .kml, .kmz, atau astacala_data.zip">Muat GPX/KMZ</button>
+        <input type="file" id="gpx-file-input" accept=".gpx,.kml,.kmz,.zip" multiple hidden />
+        <button type="button" id="reset-btn" class="btn-ghost">Reset</button>
+      </div>
+
+      <div class="borderless-map" id="map-stage">
+        <div id="leaflet-map" class="map-layer" style="display:none;"></div>
+        <canvas id="vector-map" class="map-layer"></canvas>
+        <div id="map-tooltip" class="map-tooltip" role="status" aria-live="polite"></div>
+        <div class="map-controls">
+          <button type="button" id="zoom-in" class="map-ctl" title="Perbesar">+</button>
+          <button type="button" id="zoom-out" class="map-ctl" title="Perkecil">&minus;</button>
+          <button type="button" id="zoom-reset" class="map-ctl" title="Reset peta">&#8634;</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <span id="result-summary">Memuat jadwal...</span>
+        <div class="filter-bar-actions">
+          <span id="dataset-status" class="hint">Dataset: astacala_data.zip &amp; jadwal 2026–2027</span>
+          <button type="button" id="clear-city" class="link-btn" style="display:none;">Semua kota</button>
+        </div>
+      </div>
+
+      <div id="sec-jalur" aria-label="Daftar event dan jalur">
+        <div id="city-list" class="city-list"></div>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- Kalender 12 bulan untuk tahun 2026 dan 2027 -->
+    <section id="sec-kalender" aria-label="Kalender jadwal lari">
+      <div class="cal-header">
+        <div>
+          <h2 class="h2">Kalender Jadwal Lari</h2>
+          <p class="hint">Ketuk tanggal bertanda untuk membuka halaman detail, profil elevasi, dan medan 3D isometrik.</p>
+        </div>
+        <div class="year-toggle" role="group" aria-label="Pilih tahun kalender">
+          <button type="button" class="yr-btn is-active" data-year="2026">2026</button>
+          <button type="button" class="yr-btn" data-year="2027">2027</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="legend-dot"></span>
+        <span>Tanggal memiliki jadwal event lari</span>
+      </div>
+      <div id="calendar-grid" class="months-grid"></div>
+    </section>
+
+    <hr class="divider" />
+
+    <!-- Layanan Foto dokumentasi dan formulir pengajuan -->
+    <section id="sec-layanan" aria-label="Layanan Foto dokumentasi">
+      <div class="service-head">
+        <div>
+          <h2 class="h2">Layanan Foto dokumentasi</h2>
+          <p class="hint">Dokumentasi foto event lari, pelari di lintasan, garis start/finis, dan jalur pegunungan.</p>
+        </div>
+        <a href="#booking-box" id="jump-booking" class="btn-primary">Pesan Dokumentasi</a>
+      </div>
+
+      <div class="packages">
+        <article class="pkg-card">
+          <div class="pkg-top">
+            <span class="pkg-code">PAKET 01</span>
+            <strong>Foto Lintasan &amp; Finis</strong>
+          </div>
+          <p>Dokumentasi foto momen start, aksi pelari di rute, dan selebrasi finis beresolusi tinggi.</p>
+          <div class="pkg-meta">1 Hari &bull; Galeri Foto Siap Publikasi</div>
+        </article>
+        <article class="pkg-card">
+          <div class="pkg-top">
+            <span class="pkg-code">PAKET 02</span>
+            <strong>Foto Trail &amp; Pos Rute</strong>
+          </div>
+          <p>Liputan titik perbukitan, punggungan gunung, water station, dan lanskap jalur lari alam.</p>
+          <div class="pkg-meta">1–2 Hari &bull; Foto Terkurasi &amp; Arsip</div>
+        </article>
+        <article class="pkg-card">
+          <div class="pkg-top">
+            <span class="pkg-code">PAKET 03</span>
+            <strong>Dokumentasi Event Lengkap</strong>
+          </div>
+          <p>Cakupan foto menyeluruh untuk panitia, podium, sponsor, dan media liputan.</p>
+          <div class="pkg-meta">Custom &bull; Paket Lengkap Panitia</div>
+        </article>
+      </div>
+
+      <div id="booking-box" class="booking-box">
+        <h3 class="h3">Ajukan Layanan Foto dokumentasi</h3>
+        <form id="booking-form" class="booking-form">
+          <input type="text" id="bk-event" class="input" placeholder="Nama event / jalur / lokasi" required />
+          <input type="text" id="bk-date" class="input" placeholder="Tanggal (cth: 14 Juni 2026)" required />
+          <select id="bk-pkg" class="select" aria-label="Pilih paket dokumentasi">
+            <option value="Foto Lintasan & Finis">Paket 01 — Foto Lintasan &amp; Finis</option>
+            <option value="Foto Trail & Pos Rute">Paket 02 — Foto Trail &amp; Pos Rute</option>
+            <option value="Dokumentasi Event Lengkap">Paket 03 — Dokumentasi Event Lengkap</option>
+          </select>
+          <button type="submit" class="btn-primary">Simpan Pengajuan</button>
+        </form>
+        <div id="booking-result" class="booking-result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>fun schedules &bull; GitHub Pages Ready</span>
+      <button type="button" id="back-top" class="link-btn">Ke atas</button>
+    </footer>
+  </div>
+
+  <!-- Halaman detail WebGIS jalur, profil elevasi, dan 3D isometrik -->
+  <div id="detail-page" class="detail-page" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+    <div class="detail-topbar">
+      <button type="button" id="detail-back" class="btn-ghost">&larr; Kembali ke Jadwal Rubrik</button>
+      <div class="detail-nav-group">
+        <button type="button" id="detail-to-calendar" class="btn-ghost">Kalender</button>
+        <button type="button" id="prev-route-btn" class="btn-ghost">&lsaquo; Sebelumnya</button>
+        <button type="button" id="next-route-btn" class="btn-ghost">Berikutnya &rsaquo;</button>
+      </div>
+    </div>
+
+    <div class="route-switcher-bar" aria-label="Pilih cepat event atau jalur">
+      <span class="hint" id="route-active-badge">Item Aktif: --</span>
+      <div class="route-switcher-pills" id="route-switcher-pills"></div>
+    </div>
+
+    <div class="detail-grid">
+      <div>
+        <p class="kicker">Halaman Detail &amp; WebGIS</p>
+        <h2 id="detail-title" class="detail-title">Event / Jalur</h2>
+        <p id="detail-subtitle" class="hint"></p>
+
+        <div class="detail-metrics" id="detail-metrics"></div>
+
+        <h3 class="h3" style="margin-top:16px;">Jadwal &amp; Info Terkait</h3>
+        <div id="detail-events" class="detail-events"></div>
+      </div>
+
+      <div>
+        <div class="webgis-card" id="route-webgis-card">
+          <div class="webgis-head">
+            <div>
+              <span class="kicker">WebGIS Rute</span>
+              <h3 class="h3" id="webgis-route-title">Peta Rute &amp; Titik Pos</h3>
+            </div>
+            <div class="webgis-controls">
+              <select id="webgis-basemap" class="select" style="height:28px;font-size:11.5px;min-width:118px;" aria-label="Basemap WebGIS">
+                <option value="esri-topo">Topo / Kontur</option>
+                <option value="esri-street">Peta Jalan</option>
+                <option value="esri-imagery">Citra Satelit</option>
+                <option value="osm">OpenStreetMap</option>
+                <option value="vector">Vektor Lokal</option>
+              </select>
+              <button type="button" class="chip-btn is-active" id="wg-toggle-track">Track</button>
+              <button type="button" class="chip-btn is-active" id="wg-toggle-pins">Pin Pos</button>
+              <button type="button" class="chip-btn" id="wg-fit">Fokus Rute</button>
+            </div>
+          </div>
+
+          <div class="webgis-stage" id="webgis-stage">
+            <div id="webgis-leaflet" class="map-layer"></div>
+            <canvas id="webgis-canvas" class="map-layer" style="display:none;"></canvas>
+            <div id="webgis-tooltip" class="map-tooltip" role="status" aria-live="polite"></div>
+            <div class="map-controls">
+              <button type="button" id="wg-zoom-in" class="map-ctl" title="Perbesar">+</button>
+              <button type="button" id="wg-zoom-out" class="map-ctl" title="Perkecil">&minus;</button>
+              <button type="button" id="wg-zoom-reset" class="map-ctl" title="Reset tampilan">&#8634;</button>
+            </div>
+          </div>
+
+          <div class="webgis-footer">
+            <div class="webgis-legend">
+              <span class="webgis-swatch"><span class="swatch-line"></span>Track Rute</span>
+              <span class="webgis-swatch"><span class="swatch-pin"></span>Pos / Checkpoint</span>
+              <span class="webgis-swatch"><span class="swatch-peak"></span>Puncak / Titik Utama</span>
+            </div>
+            <span id="webgis-coords-hud">Koordinat: --</span>
+          </div>
+
+          <div class="waypoint-strip" id="webgis-waypoints" aria-label="Daftar titik pos rute"></div>
+        </div>
+
+        <div class="terrain-card">
+          <div class="terrain-head">
+            <div>
+              <span class="kicker">3D Isometrik</span>
+              <h3 class="h3">Seret untuk putar &bull; Scroll untuk zoom</h3>
+            </div>
+            <div class="terrain-actions">
+              <button type="button" class="chip-btn" id="t3d-iso">Isometrik</button>
+              <button type="button" class="chip-btn" id="t3d-top">Atas</button>
+              <button type="button" class="chip-btn" id="t3d-wire">Kontur</button>
+              <button type="button" class="chip-btn" id="t3d-reset">Reset</button>
+            </div>
+          </div>
+
+          <div class="terrain-stage" id="terrain-stage">
+            <canvas id="terrain-3d-canvas"></canvas>
+            <div class="terrain-hud" id="terrain-hud">Yaw: 41&deg; &bull; Pitch: 28&deg; &bull; Zoom: 1.0x</div>
+          </div>
+
+          <div class="ridge-wrap">
+            <div class="ridge-head">
+              <span>Profil Elevasi</span>
+              <span id="ridge-peak">Puncak: -- mdpl</span>
+            </div>
+            <canvas id="ridge-canvas" height="78"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // Data jadwal rubrik Fun Run (Road Run, Fun Run, Virtual Run, Half Marathon)
+      const INITIAL_FUN_RUN = [
+        ["3 Januari 2026", "Wonderkindness Fun Run", "5K", "Fun Run", "Jakarta Timur", "#sec-kalender", { peakMdpl: 45, gainM: 35, seed: 1.1 }],
+        ["4 Januari 2026", "Oxy Fun Run 2026", "3K, 5K", "Fun Run", "Jakarta Pusat", "#sec-kalender", { peakMdpl: 38, gainM: 28, seed: 1.4 }],
+        ["11 Januari 2026", "Banten Half Marathon 2026", "5K, 10K, 21K", "Road Run", "Serang", "#sec-kalender", { peakMdpl: 85, gainM: 110, seed: 1.8 }],
+        ["18 Januari 2026", "Jakarta City Run 2026", "5K, 10K", "Road Run", "Jakarta Pusat", "#sec-kalender", { peakMdpl: 40, gainM: 45, seed: 2.2 }],
+        ["30 Januari - 17 Februari 2026", "Run for Java Virtual Challenge", "30K Multiple Run", "Virtual Run", "Virtual / Anywhere", "#sec-kalender", { peakMdpl: 120, gainM: 160, seed: 2.6 }],
+        ["1 Februari 2026", "Surabaya Night Run", "5K, 10K", "Fun Run", "Surabaya", "#sec-kalender", { peakMdpl: 30, gainM: 25, seed: 3.1 }],
+        ["15 Februari 2026", "Bandung City Fun Run", "5K, 10K", "Fun Run", "Bandung", "#sec-kalender", { peakMdpl: 785, gainM: 145, seed: 3.5 }],
+        ["1 Maret 2026", "Yogya Heritage Run", "5K, 10K, 21K", "Road Run", "Yogyakarta", "#sec-kalender", { peakMdpl: 135, gainM: 85, seed: 4.0 }],
+        ["22 Maret 2026", "Semarang Coastal Dash", "5K, 10K", "Fun Run", "Semarang", "#sec-kalender", { peakMdpl: 28, gainM: 32, seed: 4.4 }],
+        ["19 April 2026", "Malang Cool Breeze Run", "5K, 10K", "Road Run", "Malang", "#sec-kalender", { peakMdpl: 510, gainM: 130, seed: 4.9 }],
+        ["10 Mei 2026", "Solo Spirit 10K", "5K, 10K", "Road Run", "Surakarta", "#sec-kalender", { peakMdpl: 105, gainM: 60, seed: 5.3 }],
+        ["7 Juni 2026", "Bali Sunrise Fun Run", "5K, 10K", "Fun Run", "Denpasar", "#sec-kalender", { peakMdpl: 55, gainM: 50, seed: 5.8 }],
+        ["17 Januari 2027", "New Year Run Jakarta 2027", "5K, 10K, 21K", "Road Run", "Jakarta Pusat", "#sec-kalender", { peakMdpl: 42, gainM: 48, seed: 6.2 }],
+        ["14 Februari 2027", "Bandung Highland Run 2027", "5K, 10K, 21K", "Road Run", "Bandung", "#sec-kalender", { peakMdpl: 810, gainM: 195, seed: 6.7 }],
+        ["5 September 2027", "JETE Run 2027", "5K, 10K", "Road Run", "Surabaya", "#sec-kalender", { peakMdpl: 34, gainM: 30, seed: 7.1 }]
+      ];
+
+      // Data jadwal rubrik Fun Trekking (16 jalur astacala_data.zip + event gunung/trail 2026–2027)
+      const INITIAL_FUN_TREKKING = [
+        { slug: "bismo", tgl: "10 Januari 2026", nama: "Gunung Bismo — Jalur Sikunang & Slukatan", kat: "14K, 22K Trail", jenis: "Trail Run", lok: "Wonosobo", coords: [-7.2914, 109.9086], peakMdpl: 2365, gainM: 1120, seed: 1.15, gpxFile: "astacala_data.zip/bismo-gpx.gpx", kmzFile: "astacala_data.zip/bismo-kmz.kmz", url: "#sec-kalender" },
+        { slug: "burangrang", tgl: "24 Januari 2026", nama: "Gunung Burangrang — Jalur Pangheotan", kat: "16K, 24K Trail", jenis: "Trail Run", lok: "Bandung Barat", coords: [-6.7747, 107.5628], peakMdpl: 2050, gainM: 1040, seed: 2.34, gpxFile: "astacala_data.zip/burangrang-gpx.gpx", kmzFile: "astacala_data.zip/burangrang-kmz.kmz", url: "#sec-kalender" },
+        { slug: "bandung-trail", tgl: "25 Januari 2026", nama: "Bandung Mountain Trail", kat: "10K, 21K, 42K", jenis: "Trail Run", lok: "Bandung", coords: [-6.845, 107.612], peakMdpl: 1850, gainM: 1180, seed: 2.75, gpxFile: "astacala_data.zip/bandung-trail-gpx.gpx", kmzFile: "astacala_data.zip/bandung-trail-kmz.kmz", url: "#sec-kalender" },
+        { slug: "lawu", tgl: "7 Februari 2026", nama: "Gunung Lawu — Cemoro Sewu & Candi Cetho", kat: "25K, 50K Ultra", jenis: "Mountain Ultra", lok: "Karanganyar", coords: [-7.6253, 111.1922], peakMdpl: 3265, gainM: 2180, seed: 3.71, gpxFile: "astacala_data.zip/lawu-gpx.gpx", kmzFile: "astacala_data.zip/lawu-kmz.kmz", url: "#sec-kalender" },
+        { slug: "cikuray", tgl: "21 Februari 2026", nama: "Gunung Cikuray — Jalur Pemancar & Bayongbong", kat: "18K, 28K Trail", jenis: "Trail Run", lok: "Garut", coords: [-7.3228, 107.8611], peakMdpl: 2821, gainM: 1690, seed: 4.52, gpxFile: "astacala_data.zip/cikuray-gpx.gpx", kmzFile: "astacala_data.zip/cikuray-kmz.kmz", url: "#sec-kalender" },
+        { slug: "bukit-tunggul", tgl: "14 Maret 2026", nama: "Bukit Tunggul — Punggungan Lembang Utara", kat: "12K, 20K Trail", jenis: "Trail Run", lok: "Bandung", coords: [-6.7706, 107.6694], peakMdpl: 2209, gainM: 980, seed: 5.19, gpxFile: "astacala_data.zip/bukit-tunggul-gpx.gpx", kmzFile: "astacala_data.zip/bukit-tunggul-kmz.kmz", url: "#sec-kalender" },
+        { slug: "kembang", tgl: "28 Maret 2026", nama: "Gunung Kembang — Jalur Kemiri & Puncak", kat: "15K, 22K Trail", jenis: "Trail Run", lok: "Wonosobo", coords: [-7.2564, 109.9853], peakMdpl: 2340, gainM: 1180, seed: 6.08, gpxFile: "astacala_data.zip/kembang-gpx.gpx", kmzFile: "astacala_data.zip/kembang-kmz.kmz", url: "#sec-kalender" },
+        { slug: "guntur-masigit", tgl: "11 April 2026", nama: "Guntur-Masigit — Lintas Kawah & Puncak Masigit", kat: "17K, 26K Trail", jenis: "Trail Run", lok: "Garut", coords: [-7.1436, 107.8358], peakMdpl: 2249, gainM: 1360, seed: 7.43, gpxFile: "astacala_data.zip/guntur-masigit-gpx.gpx", kmzFile: "astacala_data.zip/guntur-masigit-kmz.kmz", url: "#sec-kalender" },
+        { slug: "andong", tgl: "25 April 2026", nama: "Gunung Andong — Sawangan & Gogik Ridge", kat: "10K, 15K Skyrun", jenis: "Skyrun", lok: "Magelang", coords: [-7.3769, 110.4439], peakMdpl: 1726, gainM: 760, seed: 8.17, gpxFile: "astacala_data.zip/andong-gpx.gpx", kmzFile: "astacala_data.zip/andong-kmz.kmz", url: "#sec-kalender" },
+        { slug: "merapi", tgl: "9 Mei 2026", nama: "Gunung Merapi — Jalur Selo & Pasar Bubrah", kat: "21K, 35K Mountain", jenis: "Mountain Ultra", lok: "Magelang", coords: [-7.5407, 110.4457], peakMdpl: 2930, gainM: 1740, seed: 9.64, gpxFile: "astacala_data.zip/merapi-gpx.gpx", kmzFile: "astacala_data.zip/merapi-kmz.kmz", url: "#sec-kalender" },
+        { slug: "sindoro", tgl: "23 Mei 2026", nama: "Gunung Sindoro — Jalur Kledung & Bansari", kat: "21K, 42K Mountain", jenis: "Mountain Ultra", lok: "Temanggung", coords: [-7.3008, 109.9958], peakMdpl: 3153, gainM: 1960, seed: 10.28, gpxFile: "astacala_data.zip/sindoro-gpx.gpx", kmzFile: "astacala_data.zip/sindoro-kmz.kmz", url: "#sec-kalender" },
+        { slug: "halimun", tgl: "6 Juni 2026", nama: "Gunung Halimun — Hutan Hujan Cikaniki", kat: "18K, 30K Rainforest", jenis: "Trail Run", lok: "Bogor", coords: [-6.7272, 106.4536], peakMdpl: 1929, gainM: 1290, seed: 11.73, gpxFile: "astacala_data.zip/halimun-gpx.gpx", kmzFile: "astacala_data.zip/halimun-kmz.kmz", url: "#sec-kalender" },
+        { slug: "ceremai", tgl: "20 Juni 2026", nama: "Gunung Ceremai — Palutungan & Linggarjati", kat: "25K, 45K Vertical", jenis: "Mountain Ultra", lok: "Kuningan", coords: [-6.8925, 108.4075], peakMdpl: 3078, gainM: 2120, seed: 12.89, gpxFile: "astacala_data.zip/ceremai-gpx.gpx", kmzFile: "astacala_data.zip/ceremai-kmz.kmz", url: "#sec-kalender" },
+        { slug: "merbabu", tgl: "11 Juli 2026", nama: "Gunung Merbabu — Selo, Suwanting & Wekas", kat: "21K, 42K Savana", jenis: "Mountain Ultra", lok: "Boyolali", coords: [-7.4547, 110.4369], peakMdpl: 3145, gainM: 1850, seed: 13.46, gpxFile: "astacala_data.zip/merbabu-gpx.gpx", kmzFile: "astacala_data.zip/merbabu-kmz.kmz", url: "#sec-kalender" },
+        { slug: "prau", tgl: "25 Juli 2026", nama: "Gunung Prau — Patak Banteng & Bukit Teletubbies", kat: "10K, 21K Skyrun", jenis: "Skyrun", lok: "Wonosobo", coords: [-7.1931, 109.9219], peakMdpl: 2590, gainM: 1090, seed: 14.91, gpxFile: "astacala_data.zip/prau-gpx.gpx", kmzFile: "astacala_data.zip/prau-kmz.kmz", url: "#sec-kalender" },
+        { slug: "ring-of-lawu", tgl: "25-26 Juli 2026", nama: "Siksorogo Ring of Lawu 2026", kat: "5K, 10K, 21K, 100K", jenis: "Trail Run", lok: "Karanganyar", coords: [-7.618, 111.185], peakMdpl: 2450, gainM: 1820, seed: 15.1, gpxFile: "astacala_data.zip/ring-of-lawu-gpx.gpx", kmzFile: "astacala_data.zip/ring-of-lawu-kmz.kmz", url: "#sec-kalender" },
+        { slug: "galunggung", tgl: "15 Agustus 2026", nama: "Gunung Galunggung — Kawah & Puncak Dinding Ari", kat: "12K, 21K Trail", jenis: "Trail Run", lok: "Tasikmalaya", coords: [-7.2508, 108.0583], peakMdpl: 2168, gainM: 1020, seed: 15.62, gpxFile: "astacala_data.zip/galunggung-gpx.gpx", kmzFile: "astacala_data.zip/galunggung-kmz.kmz", url: "#sec-kalender" },
+        { slug: "gede-pangrango", tgl: "5 September 2026", nama: "Gede-Pangrango — Cibodas, Kandang Badak & Mandalawangi", kat: "25K, 50K Twin Peak", jenis: "Mountain Ultra", lok: "Cianjur", coords: [-6.7808, 106.9831], peakMdpl: 3019, gainM: 2260, seed: 16.84, gpxFile: "astacala_data.zip/gede-pangrango-gpx.gpx", kmzFile: "astacala_data.zip/gede-pangrango-kmz.kmz", url: "#sec-kalender" },
+        { slug: "lawu-ultra", tgl: "4-6 Desember 2026", nama: "SIKSOROGO LAWU ULTRA 2026", kat: "7K, 15K, 30K, 50K, 80K, 120K", jenis: "Trail Run", lok: "Karanganyar", coords: [-7.63, 111.195], peakMdpl: 2880, gainM: 2350, seed: 17.2, gpxFile: "astacala_data.zip/lawu-ultra-gpx.gpx", kmzFile: "astacala_data.zip/lawu-ultra-kmz.kmz", url: "#sec-kalender" },
+        { slug: "lawu-2027", tgl: "6 Februari 2027", nama: "Lawu Winter Ridge 2027 — Cemoro Kandang", kat: "25K, 50K Ultra", jenis: "Mountain Ultra", lok: "Karanganyar", coords: [-7.6253, 111.1922], peakMdpl: 3265, gainM: 2180, seed: 3.71, gpxFile: "astacala_data.zip/lawu-gpx.gpx", kmzFile: "astacala_data.zip/lawu-kmz.kmz", url: "#sec-kalender" },
+        { slug: "merbabu-2027", tgl: "13 Maret 2027", nama: "Merbabu Savana Endurance 2027", kat: "21K, 42K Savana", jenis: "Mountain Ultra", lok: "Boyolali", coords: [-7.4547, 110.4369], peakMdpl: 3145, gainM: 1850, seed: 13.46, gpxFile: "astacala_data.zip/merbabu-gpx.gpx", kmzFile: "astacala_data.zip/merbabu-kmz.kmz", url: "#sec-kalender" },
+        { slug: "gede-2027", tgl: "17 April 2027", nama: "Gede-Pangrango Twin Summit Challenge 2027", kat: "25K, 50K Twin Peak", jenis: "Mountain Ultra", lok: "Cianjur", coords: [-6.7808, 106.9831], peakMdpl: 3019, gainM: 2260, seed: 16.84, gpxFile: "astacala_data.zip/gede-pangrango-gpx.gpx", kmzFile: "astacala_data.zip/gede-pangrango-kmz.kmz", url: "#sec-kalender" },
+        { slug: "sindoro-2027", tgl: "22 Mei 2027", nama: "Sindoro Volcanic Trail 2027", kat: "21K, 42K Mountain", jenis: "Mountain Ultra", lok: "Temanggung", coords: [-7.3008, 109.9958], peakMdpl: 3153, gainM: 1960, seed: 10.28, gpxFile: "astacala_data.zip/sindoro-gpx.gpx", kmzFile: "astacala_data.zip/sindoro-kmz.kmz", url: "#sec-kalender" }
+      ].map(r => [r.tgl, r.nama, r.kat, r.jenis, r.lok, r.url, r]);
+
+      const datasetsByRubric = {
+        "fun-run": INITIAL_FUN_RUN.map(e => [...e]),
+        "fun-trekking": INITIAL_FUN_TREKKING.map(e => [...e])
+      };
+
+      const RUBRIC_META = {
+        "fun-run": {
+          hash: "#/fun-run",
+          bodyClass: "theme-fun-run",
+          kicker: "RUBRIK FUN RUN",
+          title: "fun run",
+          bannerTitle: "Halaman Rubrik: fun run",
+          bannerDesc: "Jadwal lari jalan raya, fun run kota, half marathon & virtual challenge (2026–2027).",
+          ctaLabel: "Buka Rubrik Fun Trekking →",
+          otherRubric: "fun-trekking",
+          searchPlaceholder: "Cari event fun run, kota, atau kategori..."
+        },
+        "fun-trekking": {
+          hash: "#/fun-trekking",
+          bodyClass: "theme-fun-trekking",
+          kicker: "RUBRIK FUN TREKKING",
+          title: "Fun Trekking",
+          bannerTitle: "Halaman Rubrik: Fun Trekking",
+          bannerDesc: "Jadwal jalur gunung, trail run, skyrun, peta WebGIS, profil elevasi & medan 3D isometrik (2026–2027).",
+          ctaLabel: "Buka Rubrik fun run →",
+          otherRubric: "fun-run",
+          searchPlaceholder: "Cari gunung, jalur trekking, wilayah, atau kategori..."
+        }
+      };
+
+      const CITY_COORDS = {
+        "jakarta pusat": [-6.1862, 106.8341],
+        "jakarta timur": [-6.225, 106.9004],
+        "jakarta selatan": [-6.2615, 106.8106],
+        "jakarta barat": [-6.1683, 106.7588],
+        "jakarta utara": [-6.1214, 106.9004],
+        "bandung": [-6.9175, 107.6191],
+        "bandung barat": [-6.7747, 107.5628],
+        "surabaya": [-7.2575, 112.7521],
+        "yogyakarta": [-7.7956, 110.3695],
+        "semarang": [-6.9667, 110.4167],
+        "malang": [-7.9666, 112.6326],
+        "surakarta": [-7.5755, 110.8243],
+        "denpasar": [-8.6705, 115.2126],
+        "serang": [-6.1202, 106.1503],
+        "wonosobo": [-7.3632, 109.9001],
+        "karanganyar": [-7.6253, 111.1922],
+        "garut": [-7.2278, 107.9087],
+        "magelang": [-7.4797, 110.2178],
+        "temanggung": [-7.3164, 110.1756],
+        "bogor": [-6.5971, 106.806],
+        "kuningan": [-6.9756, 108.4831],
+        "boyolali": [-7.5306, 110.5994],
+        "tasikmalaya": [-7.3274, 108.2207],
+        "cianjur": [-6.8168, 107.1425],
+        "virtual / anywhere": [-2.5, 118.0]
+      };
+
+      const BASEMAP_CONFIG = {
+        "esri-street": {
+          label: "Esri Street",
+          url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+          options: { maxZoom: 19, attribution: "Tiles &copy; Esri" }
+        },
+        "esri-topo": {
+          label: "Esri Topo",
+          url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+          options: { maxZoom: 19, attribution: "Tiles &copy; Esri" }
+        },
+        "esri-imagery": {
+          label: "Esri Imagery",
+          url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+          options: { maxZoom: 19, attribution: "Tiles &copy; Esri" }
+        },
+        "osm": {
+          label: "OpenStreetMap",
+          url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+          options: { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }
+        }
+      };
+
+      const MONTHS_ID = {
+        januari: 1, februari: 2, maret: 3, april: 4, mei: 5, juni: 6,
+        juli: 7, agustus: 8, september: 9, oktober: 10, november: 11, desember: 12
+      };
+      const MONTH_NAMES = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+
+      const customTracksBySlug = new Map();
+      const customWaypointsBySlug = new Map();
+
+      function detectInitialRubricFromHash() {
+        const h = (window.location.hash || "").toLowerCase();
+        if (h.includes("fun-run")) return "fun-run";
+        return "fun-trekking";
+      }
+
+      function getCoords(evOrLoc) {
+        if (Array.isArray(evOrLoc) && evOrLoc[6] && Array.isArray(evOrLoc[6].coords)) {
+          return evOrLoc[6].coords;
+        }
+        const locStr = Array.isArray(evOrLoc) ? evOrLoc[4] : evOrLoc;
+        const low = String(locStr || "").toLowerCase();
+        for (const key of Object.keys(CITY_COORDS)) {
+          if (low.includes(key)) return CITY_COORDS[key];
+        }
+        let h = 0;
+        for (let i = 0; i < low.length; i++) h = ((h << 5) - h) + low.charCodeAt(i);
+        return [-7.5 + (Math.abs(h) % 1000) / 1000 * 1.2, 106.8 + (Math.abs(h >> 3) % 1000) / 1000 * 4.5];
+      }
+
+      function extractCity(locStr) {
+        const s = String(locStr || "Lainnya").trim();
+        if (!s || s.toLowerCase() === "anywhere") return "Virtual / Anywhere";
+        return s.split(",")[0].trim();
+      }
+
+      function getCurrentEvents() {
+        return datasetsByRubric[state.rubric] || datasetsByRubric["fun-trekking"];
+      }
+
+      let dateToEvents = new Map();
+      let markedDates = [];
+
+      function rebuildDateIndex() {
+        const evList = getCurrentEvents();
+        dateToEvents = new Map();
+        evList.forEach((ev, idx) => {
+          const [tgl, nama, kat, jenis, lok, url, meta] = ev;
+          const normalizedMeta = { ...(meta || {}), eventIndex: idx };
+          ev[6] = normalizedMeta;
+          const low = String(tgl || "").toLowerCase().replace(/–/g, "-");
+          const years = [...low.matchAll(/(202[5-7])/g)].map(m => parseInt(m[1], 10));
+          const yr = years.length ? years[years.length - 1] : 2026;
+          let monthNum = 1;
+          let pos = -1;
+          for (const [k, v] of Object.entries(MONTHS_ID)) {
+            const p = low.lastIndexOf(k);
+            if (p > pos) { pos = p; monthNum = v; }
+          }
+          const days = [...low.matchAll(/([1-9]|[12][0-9]|3[01])/g)].map(m => parseInt(m[1], 10));
+          const dStart = days.length ? days[0] : 1;
+          const dEnd = (days.length > 1 && days[days.length - 1] >= dStart) ? days[days.length - 1] : dStart;
+          const item = { id: idx, tgl, nama, kat, jenis, lok, url, yr, meta: normalizedMeta };
+          for (let d = dStart; d <= Math.min(dEnd, 31); d++) {
+            const iso = `${yr}-${String(monthNum).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+            if (!dateToEvents.has(iso)) dateToEvents.set(iso, []);
+            dateToEvents.get(iso).push(item);
+          }
+        });
+        markedDates = [...dateToEvents.keys()].sort();
+      }
+
+      const state = {
+        rubric: detectInitialRubricFromHash(),
+        search: "",
+        jenis: "",
+        tahun: "",
+        selectedCity: "",
+        page: 1,
+        pageSize: 8,
+        calYear: 2026,
+        mapMode: "vector",
+        camZoom: 1,
+        camPanX: 0,
+        camPanY: 0,
+        activeIso: null,
+        activeEventIndex: 0,
+        yaw: 0.72,
+        pitch: 0.48,
+        zoom3d: 1.0,
+        wireOnly: false
+      };
+
+      const topoCanvas = document.getElementById("topo-bg");
+      const vectorCanvas = document.getElementById("vector-map");
+      const leafletDiv = document.getElementById("leaflet-map");
+      const tooltipEl = document.getElementById("map-tooltip");
+      const cityListEl = document.getElementById("city-list");
+      const paginationEl = document.getElementById("pagination");
+      const summaryEl = document.getElementById("result-summary");
+      const datasetStatusEl = document.getElementById("dataset-status");
+      const clearCityBtn = document.getElementById("clear-city");
+      const searchInput = document.getElementById("search-input");
+      const jenisSelect = document.getElementById("jenis-select");
+      const tahunSelect = document.getElementById("tahun-select");
+      const basemapSelect = document.getElementById("basemap-select");
+      const loadGpxBtn = document.getElementById("load-gpx-btn");
+      const gpxFileInput = document.getElementById("gpx-file-input");
+      const resetBtn = document.getElementById("reset-btn");
+      const calendarGridEl = document.getElementById("calendar-grid");
+
+      function applyRubricThemeAndPage(rubricKey, updateHash = true) {
+        const key = RUBRIC_META[rubricKey] ? rubricKey : "fun-trekking";
+        state.rubric = key;
+        state.selectedCity = "";
+        state.jenis = "";
+        state.page = 1;
+        jenisSelect.value = "";
+
+        const cfg = RUBRIC_META[key];
+        document.body.className = cfg.bodyClass;
+        document.title = `fun schedules — ${cfg.title}`;
+        document.getElementById("hero-kicker").textContent = cfg.kicker;
+        document.getElementById("hero-title").textContent = cfg.title;
+        document.getElementById("banner-rubric-title").textContent = cfg.bannerTitle;
+        document.getElementById("banner-rubric-desc").textContent = cfg.bannerDesc;
+        document.getElementById("switch-rubric-cta").textContent = cfg.ctaLabel;
+        document.getElementById("rubric-route-hint").textContent = `Halaman aktif: ${cfg.hash}`;
+        searchInput.placeholder = cfg.searchPlaceholder;
+
+        document.querySelectorAll(".rubric-btn").forEach(btn => {
+          const active = btn.getAttribute("data-rubric") === key;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+
+        document.getElementById("badge-fun-run").textContent = datasetsByRubric["fun-run"].length;
+        document.getElementById("badge-fun-trekking").textContent = datasetsByRubric["fun-trekking"].length;
+
+        if (updateHash && window.location.hash !== cfg.hash) {
+          history.replaceState(null, "", cfg.hash);
+        }
+
+        rebuildDateIndex();
+        refreshJenisOptions();
+        refreshHeaderStats();
+        renderCalendar();
+        renderAll();
+      }
+
+      function refreshJenisOptions() {
+        const evList = getCurrentEvents();
+        const currentVal = jenisSelect.value;
+        const types = [...new Set(evList.map(e => e[3]).filter(Boolean))].sort();
+        jenisSelect.innerHTML = `<option value="">Semua Jenis</option>` + types.map(j => `<option value="${escAttr(j)}">${esc(j)}</option>`).join("");
+        if (types.includes(currentVal)) jenisSelect.value = currentVal;
+      }
+
+      function refreshHeaderStats() {
+        const evList = getCurrentEvents();
+        document.getElementById("stat-events").textContent = evList.length;
+        document.getElementById("stat-cities").textContent = new Set(evList.map(e => extractCity(e[4]))).size;
+      }
+
+      function drawTopo() {
+        if (!topoCanvas) return;
+        const w = window.innerWidth || 800;
+        const h = window.innerHeight || 700;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        topoCanvas.width = w * dpr;
+        topoCanvas.height = h * dpr;
+        const ctx = topoCanvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--bg").trim() || "#f7f6f2";
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = state.rubric === "fun-run" ? "rgba(15, 76, 129, 0.08)" : "rgba(27, 67, 50, 0.085)";
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 20; i++) {
+          ctx.beginPath();
+          const baseY = (h / 20) * i + 16;
+          for (let x = 0; x <= w; x += 24) {
+            const fade = Math.min(1, Math.max(0.2, x / (w * 0.45)));
+            const amp = (13 + (i % 4) * 6) * fade;
+            const y = baseY + Math.sin(x * 0.008 + i * 0.5) * amp + Math.cos(x * 0.016 - i * 0.25) * (amp * 0.4);
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+
+      function getFiltered() {
+        const evList = getCurrentEvents();
+        const q = state.search.trim().toLowerCase();
+        return evList.filter(ev => {
+          const [tgl, nama, kat, jenis, lok, , meta] = ev;
+          const assetInfo = meta ? `${meta.gpxFile || ""} ${meta.kmzFile || ""} ${meta.slug || ""}` : "";
+          if (state.jenis && jenis !== state.jenis) return false;
+          if (state.tahun && !String(tgl).includes(state.tahun)) return false;
+          if (state.selectedCity && extractCity(lok) !== state.selectedCity) return false;
+          if (q && !`${tgl} ${nama} ${kat} ${jenis} ${lok} ${assetInfo}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+      }
+
+      function groupByCity(list) {
+        const m = new Map();
+        list.forEach(ev => {
+          const city = extractCity(ev[4]);
+          if (!m.has(city)) m.set(city, { city, coords: getCoords(ev), events: [] });
+          m.get(city).events.push(ev);
+        });
+        return [...m.values()].sort((a, b) => b.events.length - a.events.length);
+      }
+
+      function projectGeo(lat, lng, w, h) {
+        const nx = (lng - 94.5) / (141.5 - 94.5);
+        const ny = 1 - (lat - -11.2) / (6.5 - -11.2);
+        const pad = 22;
+        const cx = pad + nx * (w - pad * 2);
+        const cy = pad + ny * (h - pad * 2);
+        return {
+          x: w / 2 + (cx - w / 2) * state.camZoom + state.camPanX,
+          y: h / 2 + (cy - h / 2) * state.camZoom + state.camPanY
+        };
+      }
+
+      let hitMarkers = [];
+      function drawVectorMap(groups) {
+        if (!vectorCanvas) return;
+        const stage = document.getElementById("map-stage");
+        const w = stage.clientWidth || 720;
+        const h = stage.clientHeight || 340;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        vectorCanvas.width = w * dpr;
+        vectorCanvas.height = h * dpr;
+        const ctx = vectorCanvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const islands = [
+          [[95.4, 5.5], [98.6, 3.6], [102.5, 0.5], [105.8, -5.8], [104.2, -5.9], [99.5, -0.8]],
+          [[105.2, -5.9], [108.5, -6.3], [112.7, -7.0], [114.4, -8.3], [112.5, -8.3], [106.5, -7.4]],
+          [[114.5, -8.1], [115.6, -8.1], [115.6, -8.8], [114.5, -8.7]],
+          [[115.8, -8.4], [118.9, -8.5], [118.8, -9.0], [115.8, -8.9]],
+          [[109.0, 1.8], [114.5, 4.5], [118.8, 3.2], [117.2, -3.5], [111.0, -3.2]],
+          [[120.0, 1.1], [124.8, 1.5], [122.5, -4.5], [119.3, -5.2]],
+          [[131.2, -0.9], [136.0, -1.2], [140.8, -2.6], [140.5, -8.2], [134.0, -4.5]]
+        ];
+        const accentHex = state.rubric === "fun-run" ? "#0f4c81" : "#1b4332";
+        const secRgb = state.rubric === "fun-run" ? "rgba(224, 90, 43, 0.88)" : "rgba(196, 92, 46, 0.88)";
+
+        ctx.fillStyle = state.rubric === "fun-run" ? "rgba(15, 76, 129, 0.08)" : "rgba(27, 67, 50, 0.08)";
+        ctx.strokeStyle = state.rubric === "fun-run" ? "rgba(15, 76, 129, 0.22)" : "rgba(27, 67, 50, 0.22)";
+        ctx.lineWidth = 1;
+        islands.forEach(poly => {
+          ctx.beginPath();
+          poly.forEach(([lng, lat], i) => {
+            const pt = projectGeo(lat, lng, w, h);
+            if (i === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        hitMarkers = [];
+        groups.forEach(grp => {
+          const [lat, lng] = grp.coords;
+          const pt = projectGeo(lat, lng, w, h);
+          const count = grp.events.length;
+          const r = Math.min(15, Math.max(5, 4 + Math.sqrt(count) * 1.4));
+          const sel = state.selectedCity === grp.city;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = sel ? accentHex : secRgb;
+          ctx.fill();
+          ctx.lineWidth = sel ? 2.5 : 1.5;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+
+          if (state.camZoom >= 1.15 || count >= 2 || sel) {
+            ctx.font = "600 10.5px -apple-system, sans-serif";
+            ctx.fillStyle = "#161a18";
+            ctx.fillText(`${grp.city} (${count})`, pt.x + r + 4, pt.y + 3);
+          }
+          hitMarkers.push({ x: pt.x, y: pt.y, r: r + 4, grp });
+        });
+      }
+
+      let panning = false, panOrigin = { x: 0, y: 0 };
+      vectorCanvas.addEventListener("pointerdown", e => {
+        panning = true;
+        panOrigin = { x: e.clientX - state.camPanX, y: e.clientY - state.camPanY };
+        vectorCanvas.setPointerCapture(e.pointerId);
+      });
+      vectorCanvas.addEventListener("pointermove", e => {
+        const rect = vectorCanvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        if (panning) {
+          state.camPanX = e.clientX - panOrigin.x;
+          state.camPanY = e.clientY - panOrigin.y;
+          renderAll();
+          return;
+        }
+        const hit = hitMarkers.find(m => Math.hypot(m.x - mx, m.y - my) <= m.r);
+        if (hit) {
+          vectorCanvas.style.cursor = "pointer";
+          tooltipEl.style.display = "block";
+          tooltipEl.style.left = Math.min(rect.width - 180, mx + 10) + "px";
+          tooltipEl.style.top = Math.max(8, my - 28) + "px";
+          tooltipEl.innerHTML = `<strong>${esc(hit.grp.city)}</strong><br>${hit.grp.events.length} event`;
+        } else {
+          vectorCanvas.style.cursor = "grab";
+          tooltipEl.style.display = "none";
+        }
+      });
+      vectorCanvas.addEventListener("pointerup", e => {
+        const moved = panning && Math.abs(e.clientX - (panOrigin.x + state.camPanX)) > 4;
+        panning = false;
+        if (!moved) {
+          const rect = vectorCanvas.getBoundingClientRect();
+          const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+          const hit = hitMarkers.find(m => Math.hypot(m.x - mx, m.y - my) <= m.r);
+          if (hit) {
+            state.selectedCity = state.selectedCity === hit.grp.city ? "" : hit.grp.city;
+            state.page = 1;
+            renderAll();
+          }
+        }
+      });
+
+      document.getElementById("zoom-in").addEventListener("click", () => {
+        if (state.mapMode !== "vector" && leafletMap) { leafletMap.zoomIn(); return; }
+        state.camZoom = Math.min(3.5, +(state.camZoom * 1.25).toFixed(2));
+        renderAll();
+      });
+
+      document.getElementById("zoom-out").addEventListener("click", () => {
+        if (state.mapMode !== "vector" && leafletMap) { leafletMap.zoomOut(); return; }
+        state.camZoom = Math.max(0.8, +(state.camZoom / 1.25).toFixed(2));
+        renderAll();
+      });
+
+      document.getElementById("zoom-reset").addEventListener("click", () => {
+        state.camZoom = 1; state.camPanX = 0; state.camPanY = 0;
+        if (state.mapMode !== "vector" && leafletMap) leafletMap.setView([-6.9, 108.9], 6);
+        renderAll();
+      });
+
+      let leafletMap = null, leafletLayer = null, currentTileLayer = null;
+      function loadLeaflet(cb) {
+        if (window.L) return cb();
+        if (!document.getElementById("lf-css")) {
+          const l = document.createElement("link");
+          l.id = "lf-css"; l.rel = "stylesheet";
+          l.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+          document.head.appendChild(l);
+        }
+        if (!document.getElementById("lf-js")) {
+          const s = document.createElement("script");
+          s.id = "lf-js"; s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+          s.async = true; s.onload = cb;
+          s.onerror = () => {
+            state.mapMode = "vector";
+            basemapSelect.value = "vector";
+            leafletDiv.style.display = "none";
+            vectorCanvas.style.display = "block";
+            renderAll();
+          };
+          document.head.appendChild(s);
+        }
+      }
+
+      function applyBasemapTile(modeKey) {
+        const cfg = BASEMAP_CONFIG[modeKey];
+        if (!cfg || !leafletMap || !window.L) return;
+        if (currentTileLayer) leafletMap.removeLayer(currentTileLayer);
+        currentTileLayer = L.tileLayer(cfg.url, cfg.options).addTo(leafletMap);
+      }
+
+      function syncLeaflet(groups) {
+        if (!leafletMap || !window.L) return;
+        if (!leafletLayer) leafletLayer = L.layerGroup().addTo(leafletMap);
+        leafletLayer.clearLayers();
+        const accentHex = state.rubric === "fun-run" ? "#0f4c81" : "#1b4332";
+        const secHex = state.rubric === "fun-run" ? "#e05a2b" : "#c45c2e";
+        groups.forEach(grp => {
+          const m = L.circleMarker(grp.coords, {
+            radius: Math.min(14, Math.max(5, 4 + Math.sqrt(grp.events.length) * 1.4)),
+            color: "#ffffff", weight: 1.5,
+            fillColor: state.selectedCity === grp.city ? accentHex : secHex,
+            fillOpacity: 0.92
+          });
+          m.bindTooltip(`${grp.city} (${grp.events.length})`);
+          m.on("click", () => {
+            state.selectedCity = state.selectedCity === grp.city ? "" : grp.city;
+            state.page = 1;
+            renderAll();
+          });
+          m.addTo(leafletLayer);
+        });
+      }
+
+      basemapSelect.addEventListener("change", () => {
+        const chosen = basemapSelect.value;
+        if (chosen === "vector") {
+          state.mapMode = "vector";
+          leafletDiv.style.display = "none";
+          vectorCanvas.style.display = "block";
+          renderAll();
+          return;
+        }
+        state.mapMode = chosen;
+        vectorCanvas.style.display = "none";
+        leafletDiv.style.display = "block";
+        loadLeaflet(() => {
+          if (!leafletMap) {
+            leafletMap = L.map("leaflet-map", { zoomControl: false, attributionControl: true }).setView([-6.9, 108.9], 6);
+          }
+          applyBasemapTile(chosen);
+          setTimeout(() => { leafletMap.invalidateSize(); renderAll(); }, 60);
+        });
+      });
+
+      // Parser GPX / KML / KMZ / ZIP lokal di browser
+      function parseGpxOrKmlXml(xmlText, fileName) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(xmlText, "application/xml");
+        const pts = [];
+        const trkpts = [...doc.getElementsByTagName("trkpt")];
+        if (trkpts.length) {
+          trkpts.forEach(el => {
+            const lat = parseFloat(el.getAttribute("lat"));
+            const lon = parseFloat(el.getAttribute("lon"));
+            const eleNode = el.getElementsByTagName("ele")[0];
+            const ele = eleNode ? parseFloat(eleNode.textContent) : NaN;
+            if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
+              pts.push({ lat, lon, ele: Number.isNaN(ele) ? null : ele });
+            }
+          });
+        } else {
+          const coordsEls = [...doc.getElementsByTagName("coordinates")];
+          coordsEls.forEach(el => {
+            const tokens = String(el.textContent || "").trim().split(/\s+/);
+            tokens.forEach(tok => {
+              const parts = tok.split(",");
+              if (parts.length >= 2) {
+                const lon = parseFloat(parts[0]);
+                const lat = parseFloat(parts[1]);
+                const ele = parts[2] !== undefined ? parseFloat(parts[2]) : NaN;
+                if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
+                  pts.push({ lat, lon, ele: Number.isNaN(ele) ? null : ele });
+                }
+              }
+            });
+          });
+        }
+        if (!pts.length) return null;
+
+        let distKm = 0, gainM = 0, minEle = Infinity, maxEle = -Infinity;
+        let peakPt = pts[Math.floor(pts.length / 2)];
+        for (let i = 0; i < pts.length; i++) {
+          if (pts[i].ele !== null) {
+            if (pts[i].ele < minEle) minEle = pts[i].ele;
+            if (pts[i].ele > maxEle) { maxEle = pts[i].ele; peakPt = pts[i]; }
+            if (i > 0 && pts[i - 1].ele !== null && pts[i].ele > pts[i - 1].ele) {
+              gainM += pts[i].ele - pts[i - 1].ele;
+            }
+          }
+          if (i > 0) {
+            const R = 6371;
+            const dLat = ((pts[i].lat - pts[i - 1].lat) * Math.PI) / 180;
+            const dLon = ((pts[i].lon - pts[i - 1].lon) * Math.PI) / 180;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(pts[i - 1].lat * Math.PI / 180) * Math.cos(pts[i].lat * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+            distKm += R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+          }
+        }
+
+        const nameNode = doc.getElementsByTagName("name")[0];
+        const rawName = (nameNode && nameNode.textContent && nameNode.textContent.trim()) || fileName.replace(/\.(gpx|kml|kmz|zip)$/i, "");
+        const slug = rawName.toLowerCase().replace(/-(gpx|kmz)$/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        const sampledEle = [];
+        const step = Math.max(1, Math.floor(pts.length / 64));
+        for (let i = 0; i < pts.length; i += step) {
+          sampledEle.push(pts[i].ele !== null ? pts[i].ele : 1200 + Math.sin((i / pts.length) * Math.PI) * 800);
+        }
+        const sampledPts = [];
+        const ptStep = Math.max(1, Math.floor(pts.length / 260));
+        for (let i = 0; i < pts.length; i += ptStep) sampledPts.push([pts[i].lat, pts[i].lon]);
+        sampledPts.push([pts[pts.length - 1].lat, pts[pts.length - 1].lon]);
+
+        return {
+          fileName, slug, title: rawName,
+          coords: [pts[Math.floor(pts.length / 2)].lat, pts[Math.floor(pts.length / 2)].lon],
+          trackCoords: sampledPts,
+          waypoints: [
+            { code: "ST", name: "Start", lat: pts[0].lat, lon: pts[0].lon, ele: minEle < Infinity ? Math.round(minEle) : 800, isPeak: false },
+            { code: "P1", name: "Pos 1", lat: pts[Math.floor(pts.length * 0.3)].lat, lon: pts[Math.floor(pts.length * 0.3)].lon, ele: Math.round(((minEle < Infinity ? minEle : 800) + (maxEle > -Infinity ? maxEle : 2200)) * 0.5), isPeak: false },
+            { code: "PK", name: "Titik Tertinggi", lat: peakPt.lat, lon: peakPt.lon, ele: maxEle > -Infinity ? Math.round(maxEle) : 2200, isPeak: true },
+            { code: "FN", name: "Finis", lat: pts[pts.length - 1].lat, lon: pts[pts.length - 1].lon, ele: minEle < Infinity ? Math.round(minEle) : 800, isPeak: false }
+          ],
+          distKm: Math.max(1, Math.round(distKm * 10) / 10),
+          gainM: Math.round(gainM || 950),
+          peakMdpl: maxEle > -Infinity ? Math.round(maxEle) : 2200,
+          elevations: sampledEle
+        };
+      }
+
+      function ensureJsZip(cb) {
+        if (window.JSZip) return cb(null, window.JSZip);
+        const s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+        s.async = true;
+        s.onload = () => cb(null, window.JSZip);
+        s.onerror = () => cb(new Error("Gagal memuat JSZip"));
+        document.head.appendChild(s);
+      }
+
+      async function handleUploadedFiles(fileList) {
+        const files = [...fileList];
+        if (!files.length) return;
+        let loadedCount = 0;
+        const targetList = getCurrentEvents();
+
+        for (const file of files) {
+          const lower = file.name.toLowerCase();
+          try {
+            if (lower.endsWith(".gpx") || lower.endsWith(".kml")) {
+              const parsed = parseGpxOrKmlXml(await file.text(), file.name);
+              if (parsed) {
+                customTracksBySlug.set(parsed.slug, parsed);
+                customWaypointsBySlug.set(parsed.slug, parsed.waypoints);
+                loadedCount++;
+              }
+            } else if (lower.endsWith(".kmz") || lower.endsWith(".zip")) {
+              await new Promise(resolve => {
+                ensureJsZip(async (err, JSZipLib) => {
+                  if (err || !JSZipLib) return resolve();
+                  try {
+                    const zip = await JSZipLib.loadAsync(await file.arrayBuffer());
+                    const entries = Object.values(zip.files).filter(f => !f.dir && /\.(gpx|kml)$/i.test(f.name));
+                    for (const entry of entries) {
+                      const parsed = parseGpxOrKmlXml(await entry.async("string"), entry.name);
+                      if (parsed) {
+                        customTracksBySlug.set(parsed.slug, parsed);
+                        customWaypointsBySlug.set(parsed.slug, parsed.waypoints);
+                        loadedCount++;
+                      }
+                    }
+                  } catch (_e) {}
+                  resolve();
+                });
+              });
+            }
+          } catch (_err) {}
+        }
+
+        if (loadedCount > 0) {
+          customTracksBySlug.forEach((trk, slug) => {
+            const mIdx = targetList.findIndex(ev => ev[6] && (ev[6].slug === slug || ev[1].toLowerCase().includes(slug.replace(/-/g, " "))));
+            if (mIdx >= 0) {
+              targetList[mIdx][6] = { ...targetList[mIdx][6], coords: trk.coords, peakMdpl: trk.peakMdpl, gainM: trk.gainM, customTrack: trk };
+            } else {
+              const meta = { slug, tgl: "18 Oktober 2026", nama: trk.title, kat: `${trk.distKm}K Track`, jenis: "Trail Run", lok: "Jawa", coords: trk.coords, peakMdpl: trk.peakMdpl, gainM: trk.gainM, seed: trk.peakMdpl * 0.01, gpxFile: trk.fileName, kmzFile: trk.fileName, url: "#sec-kalender", customTrack: trk };
+              targetList.unshift([meta.tgl, meta.nama, meta.kat, meta.jenis, meta.lok, meta.url, meta]);
+            }
+          });
+          rebuildDateIndex();
+          refreshJenisOptions();
+          refreshHeaderStats();
+          datasetStatusEl.textContent = `Track lokal dimuat: ${loadedCount} file (${customTracksBySlug.size} aktif)`;
+          renderAll();
+        }
+      }
+
+      loadGpxBtn.addEventListener("click", () => gpxFileInput.click());
+      gpxFileInput.addEventListener("change", () => {
+        if (gpxFileInput.files && gpxFileInput.files.length) handleUploadedFiles(gpxFileInput.files);
+        gpxFileInput.value = "";
+      });
+
+      function renderDirectory(groups, total) {
+        const evList = getCurrentEvents();
+        summaryEl.textContent = state.selectedCity
+          ? `${state.selectedCity} (${total} event)`
+          : `${total} event di ${groups.length} kota`;
+        clearCityBtn.style.display = state.selectedCity ? "inline" : "none";
+
+        const pages = Math.max(1, Math.ceil(groups.length / state.pageSize));
+        if (state.page > pages) state.page = pages;
+        const slice = groups.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
+
+        if (!slice.length) {
+          cityListEl.innerHTML = `<div class="city-card">Tidak ada jadwal yang cocok pada rubrik ini.</div>`;
+          paginationEl.innerHTML = "";
+          return;
+        }
+
+        cityListEl.innerHTML = slice.map(grp => {
+          const rows = grp.events.slice(0, 4).map(ev => {
+            const [tgl, nama, kat, jenis, , , meta] = ev;
+            const evIdx = meta && typeof meta.eventIndex === "number" ? meta.eventIndex : evList.indexOf(ev);
+            return `
+              <li class="event-mini-item">
+                <div>
+                  <button type="button" class="link-btn event-mini-title open-route-direct" style="text-align:left;color:var(--ink);text-decoration:none;" data-ev-idx="${evIdx}">${esc(nama)}</button>
+                  <div class="event-mini-meta">${esc(tgl)} &bull; ${esc(kat)} &bull; ${esc(jenis)}</div>
+                </div>
+                <button type="button" class="event-link link-btn open-route-direct" style="text-decoration:none;" data-ev-idx="${evIdx}">Detail &rarr;</button>
+              </li>`;
+          }).join("");
+          const extra = grp.events.length - 4;
+          const more = extra > 0 ? `<li class="event-mini-item"><span class="event-mini-meta">+${extra} event lainnya</span></li>` : "";
+          return `
+            <article class="city-card">
+              <div class="city-top">
+                <span class="city-name">${esc(grp.city)}</span>
+                <span class="city-badge">${grp.events.length}</span>
+              </div>
+              <ul class="event-mini-list">${rows}${more}</ul>
+            </article>`;
+        }).join("");
+
+        if (pages <= 1) { paginationEl.innerHTML = ""; return; }
+        let pHtml = `<button type="button" class="btn-ghost" data-pg="${Math.max(1, state.page - 1)}" ${state.page === 1 ? "disabled" : ""}>&lsaquo;</button>`;
+        for (let p = 1; p <= pages; p++) {
+          pHtml += `<button type="button" class="chip-btn ${p === state.page ? "is-active" : ""}" data-pg="${p}">${p}</button>`;
+        }
+        pHtml += `<button type="button" class="btn-ghost" data-pg="${Math.min(pages, state.page + 1)}" ${state.page === pages ? "disabled" : ""}>&rsaquo;</button>`;
+        paginationEl.innerHTML = pHtml;
+      }
+
+      paginationEl.addEventListener("click", e => {
+        const b = e.target.closest("[data-pg]");
+        if (!b || b.disabled) return;
+        state.page = parseInt(b.getAttribute("data-pg"), 10);
+        renderAll();
+      });
+
+      function renderCalendar() {
+        const yr = state.calYear;
+        const dows = ["M", "S", "S", "R", "K", "J", "S"];
+        let html = "";
+        for (let m = 0; m < 12; m++) {
+          const first = new Date(yr, m, 1).getDay();
+          const totalDays = new Date(yr, m + 1, 0).getDate();
+          let cells = "";
+          for (let e = 0; e < first; e++) cells += `<span class="day-cell" aria-hidden="true"></span>`;
+          for (let d = 1; d <= totalDays; d++) {
+            const iso = `${yr}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+            if (dateToEvents.has(iso)) {
+              cells += `<button type="button" class="day-cell day-marked" data-iso="${iso}">${d}</button>`;
+            } else {
+              cells += `<span class="day-cell">${d}</span>`;
+            }
+          }
+          html += `
+            <div class="month-card">
+              <div class="month-title">${MONTH_NAMES[m]}</div>
+              <div class="dow-row">${dows.map(x => `<span class="dow">${x}</span>`).join("")}</div>
+              <div class="days-grid">${cells}</div>
+            </div>`;
+        }
+        calendarGridEl.innerHTML = html;
+      }
+
+      document.querySelectorAll(".yr-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".yr-btn").forEach(b => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          state.calYear = parseInt(btn.getAttribute("data-year"), 10);
+          renderCalendar();
+        });
+      });
+
+      const detailPage = document.getElementById("detail-page");
+      const canvas3d = document.getElementById("terrain-3d-canvas");
+      const ridgeCanvas = document.getElementById("ridge-canvas");
+      const hud3d = document.getElementById("terrain-hud");
+      const routeSwitcherPillsEl = document.getElementById("route-switcher-pills");
+      const routeActiveBadgeEl = document.getElementById("route-active-badge");
+
+      function maxDistKm(kat, meta) {
+        if (meta && meta.customTrack && meta.customTrack.distKm) return meta.customTrack.distKm;
+        const nums = [...String(kat || "").matchAll(/(\d+(?:\.\d+)?)\s*k/gi)].map(m => parseFloat(m[1]));
+        return nums.length ? Math.max(...nums) : 10;
+      }
+
+      function getActiveEventObj() {
+        const evList = getCurrentEvents();
+        if (typeof state.activeEventIndex === "number" && evList[state.activeEventIndex]) {
+          const ev = evList[state.activeEventIndex];
+          return { id: state.activeEventIndex, tgl: ev[0], nama: ev[1], kat: ev[2], jenis: ev[3], lok: ev[4], url: ev[5], meta: ev[6] || null };
+        }
+        if (state.activeIso && dateToEvents.get(state.activeIso) && dateToEvents.get(state.activeIso)[0]) {
+          return dateToEvents.get(state.activeIso)[0];
+        }
+        const first = evList[0];
+        return first ? { id: 0, tgl: first[0], nama: first[1], kat: first[2], jenis: first[3], lok: first[4], url: first[5], meta: first[6] || null } : null;
+      }
+
+      function getActiveRouteMeta(iso) {
+        const activeEv = getActiveEventObj();
+        if (activeEv && activeEv.meta) return activeEv.meta;
+        const list = dateToEvents.get(iso) || [];
+        return (list[0] && list[0].meta) || null;
+      }
+
+      function findIsoForEvent(ev) {
+        if (!ev) return markedDates[0] || "2026-01-10";
+        const low = String(ev[0] || "").toLowerCase().replace(/–/g, "-");
+        const years = [...low.matchAll(/(202[5-7])/g)].map(m => parseInt(m[1], 10));
+        const yr = years.length ? years[years.length - 1] : 2026;
+        let monthNum = 1, pos = -1;
+        for (const [k, v] of Object.entries(MONTHS_ID)) {
+          const p = low.lastIndexOf(k);
+          if (p > pos) { pos = p; monthNum = v; }
+        }
+        const days = [...low.matchAll(/([1-9]|[12][0-9]|3[01])/g)].map(m => parseInt(m[1], 10));
+        const dStart = days.length ? days[0] : 1;
+        return `${yr}-${String(monthNum).padStart(2, "0")}-${String(dStart).padStart(2, "0")}`;
+      }
+
+      function renderRouteSwitcherPills() {
+        const evList = getCurrentEvents();
+        if (!routeSwitcherPillsEl) return;
+        routeSwitcherPillsEl.innerHTML = evList.map((ev, idx) => {
+          const shortTitle = (ev[6] && ev[6].slug) ? ev[6].slug.toUpperCase() : ev[1].split("—")[0].slice(0, 18).trim();
+          const isCurrent = idx === state.activeEventIndex;
+          return `<button type="button" class="chip-btn open-route-direct ${isCurrent ? "is-active" : ""}" data-ev-idx="${idx}">${esc(shortTitle)}</button>`;
+        }).join("");
+      }
+
+      function terrainH(nx, nz, seed) {
+        const r2 = nx * nx + nz * nz;
+        const bell = Math.exp(-r2 * 1.55);
+        const ridge = Math.sin((nx * 2.4 + seed) * Math.PI * 0.6) * Math.cos((nz * 2.2 - seed * 0.7) * Math.PI * 0.6);
+        const spur = Math.sin((nx + nz) * 3.1 + seed * 1.4) * 0.22;
+        return Math.max(0, bell * 0.85 + ridge * 0.24 * bell + spur * (1 - Math.min(1, r2)));
+      }
+
+      function draw3D(iso, peakM) {
+        if (!canvas3d) return;
+        const stage = document.getElementById("terrain-stage");
+        const w = stage.clientWidth || 500;
+        const h = stage.clientHeight || 300;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas3d.width = w * dpr;
+        canvas3d.height = h * dpr;
+        const ctx = canvas3d.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const meta = getActiveRouteMeta(iso);
+        let seed = meta && typeof meta.seed === "number" ? meta.seed : 0;
+        if (!seed) {
+          for (let i = 0; i < iso.length; i++) seed += iso.charCodeAt(i) * (i + 1);
+          seed = (seed % 100) * 0.13;
+        }
+
+        const n = 28;
+        const sXZ = Math.min(w, h) * 0.34 * state.zoom3d;
+        const sY = Math.min(w, h) * 0.22 * state.zoom3d;
+        const cx = w * 0.52, cy = h * 0.58;
+        const cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
+        const cosP = Math.cos(state.pitch), sinP = Math.sin(state.pitch);
+
+        function proj(x, y, z) {
+          const x1 = x * cosY - z * sinY;
+          const z1 = x * sinY + z * cosY;
+          const y2 = y * cosP - z1 * sinP;
+          const z2 = y * sinP + z1 * cosP;
+          return { sx: cx + x1 * sXZ, sy: cy - y2 * sY, depth: z2 };
+        }
+
+        const quads = [];
+        for (let ix = 0; ix < n; ix++) {
+          for (let iz = 0; iz < n; iz++) {
+            const u0 = -1 + (2 * ix) / n, u1 = -1 + (2 * (ix + 1)) / n;
+            const v0 = -1 + (2 * iz) / n, v1 = -1 + (2 * (iz + 1)) / n;
+            const h00 = terrainH(u0, v0, seed), h10 = terrainH(u1, v0, seed);
+            const h11 = terrainH(u1, v1, seed), h01 = terrainH(u0, v1, seed);
+            const p00 = proj(u0, h00, v0), p10 = proj(u1, h10, v0);
+            const p11 = proj(u1, h11, v1), p01 = proj(u0, h01, v1);
+            quads.push({
+              depth: (p00.depth + p10.depth + p11.depth + p01.depth) * 0.25,
+              hAvg: (h00 + h10 + h11 + h01) * 0.25,
+              pts: [p00, p10, p11, p01]
+            });
+          }
+        }
+        quads.sort((a, b) => a.depth - b.depth);
+        const strokeColor = state.rubric === "fun-run" ? "rgba(15, 76, 129, 0.32)" : "rgba(27, 67, 50, 0.25)";
+        const routeStroke = state.rubric === "fun-run" ? "#e05a2b" : "#c45c2e";
+
+        quads.forEach(q => {
+          ctx.beginPath();
+          ctx.moveTo(q.pts[0].sx, q.pts[0].sy);
+          ctx.lineTo(q.pts[1].sx, q.pts[1].sy);
+          ctx.lineTo(q.pts[2].sx, q.pts[2].sy);
+          ctx.lineTo(q.pts[3].sx, q.pts[3].sy);
+          ctx.closePath();
+          if (!state.wireOnly) {
+            const sh = Math.min(1, q.hAvg * 1.15);
+            ctx.fillStyle = state.rubric === "fun-run"
+              ? `rgb(${Math.round(212 - sh * 165)},${Math.round(222 - sh * 135)},${Math.round(234 - sh * 110)})`
+              : `rgb(${Math.round(218 - sh * 180)},${Math.round(224 - sh * 150)},${Math.round(212 - sh * 155)})`;
+            ctx.fill();
+          }
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        });
+
+        ctx.beginPath();
+        for (let s = 0; s <= 48; s++) {
+          const t = (s / 48) * Math.PI * 2;
+          const rx = Math.cos(t) * 0.58 + Math.sin(t * 2 + seed) * 0.12;
+          const rz = Math.sin(t) * 0.52 + Math.cos(t * 1.5 - seed) * 0.1;
+          const pt = proj(rx, terrainH(rx, rz, seed) + 0.03, rz);
+          if (s === 0) ctx.moveTo(pt.sx, pt.sy);
+          else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.strokeStyle = routeStroke;
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        hud3d.textContent = `Yaw: ${Math.round(((state.yaw * 180) / Math.PI) % 360)}° • Pitch: ${Math.round((state.pitch * 180) / Math.PI)}° • Zoom: ${state.zoom3d.toFixed(1)}x`;
+        document.getElementById("ridge-peak").textContent = `Puncak: ${peakM} mdpl`;
+      }
+
+      function drawRidge(iso) {
+        if (!ridgeCanvas) return;
+        const w = ridgeCanvas.clientWidth || 460;
+        const h = 78;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        ridgeCanvas.width = w * dpr;
+        ridgeCanvas.height = h * dpr;
+        const ctx = ridgeCanvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        const meta = getActiveRouteMeta(iso);
+        const pts = [];
+
+        if (meta && meta.customTrack && Array.isArray(meta.customTrack.elevations) && meta.customTrack.elevations.length > 1) {
+          const eles = meta.customTrack.elevations;
+          const minE = Math.min(...eles), maxE = Math.max(...eles);
+          const span = Math.max(1, maxE - minE);
+          eles.forEach((ele, idx) => {
+            const xN = idx / (eles.length - 1);
+            const norm = 0.15 + ((ele - minE) / span) * 0.78;
+            pts.push({ x: xN * w, y: h - 10 - norm * (h - 20) });
+          });
+        } else {
+          let seed = meta && typeof meta.seed === "number" ? meta.seed : 0;
+          if (!seed) for (let i = 0; i < iso.length; i++) seed += iso.charCodeAt(i);
+          const peakFactor = meta && meta.peakMdpl ? Math.min(0.95, Math.max(0.25, meta.peakMdpl / 3400)) : 0.65;
+          for (let i = 0; i <= 60; i++) {
+            const xN = i / 60;
+            const el = Math.max(0.08, Math.min(0.96, 0.18 + peakFactor * 0.52 * Math.sin(xN * Math.PI) + 0.16 * Math.sin(xN * 8.5 + seed) + 0.11 * Math.cos(xN * 15 - seed * 0.8)));
+            pts.push({ x: xN * w, y: h - 10 - el * (h - 20) });
+          }
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        pts.forEach(p => ctx.lineTo(p.x, p.y));
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fillStyle = state.rubric === "fun-run" ? "rgba(15, 76, 129, 0.16)" : "rgba(27, 67, 50, 0.16)";
+        ctx.fill();
+
+        ctx.beginPath();
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.strokeStyle = state.rubric === "fun-run" ? "#0f4c81" : "#1b4332";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      function computePeakForIso(iso) {
+        const meta = getActiveRouteMeta(iso);
+        if (meta && meta.peakMdpl) return meta.peakMdpl;
+        const list = dateToEvents.get(iso) || [];
+        const first = list[0];
+        return Math.round(420 + maxDistKm((first || {}).kat, first && first.meta) * 36 + 800);
+      }
+
+      function openRouteDetailByIndex(evIdx, isoOverride) {
+        const evList = getCurrentEvents();
+        const safeIdx = Math.max(0, Math.min(evList.length - 1, Number(evIdx) || 0));
+        const evTuple = evList[safeIdx];
+        if (!evTuple) return;
+        const iso = isoOverride || findIsoForEvent(evTuple);
+
+        state.activeEventIndex = safeIdx;
+        state.activeIso = iso;
+        state.yaw = 0.72;
+        state.pitch = 0.48;
+        state.zoom3d = 1.0;
+
+        const [tgl, nama, kat, jenis, lok, , meta] = evTuple;
+        const dayList = dateToEvents.get(iso) || [];
+        const relatedList = dayList.length ? dayList : [{ id: safeIdx, tgl, nama, kat, jenis, lok, meta }];
+
+        document.getElementById("detail-title").textContent = nama;
+        document.getElementById("detail-subtitle").textContent = `${lok} • Jadwal: ${tgl} • ${jenis}`;
+        if (routeActiveBadgeEl) {
+          routeActiveBadgeEl.textContent = `Rubrik ${RUBRIC_META[state.rubric].title} (${safeIdx + 1}/${evList.length}): ${nama}`;
+        }
+        renderRouteSwitcherPills();
+
+        const dist = maxDistKm(kat, meta);
+        const gain = meta && meta.gainM ? meta.gainM : Math.round(dist * 24 + 60);
+        const peak = meta && meta.peakMdpl ? meta.peakMdpl : computePeakForIso(iso);
+
+        document.getElementById("detail-metrics").innerHTML = `
+          <div class="metric-box"><span>Jarak</span><strong>${dist} km</strong></div>
+          <div class="metric-box"><span>Elevasi</span><strong>+${gain} m</strong></div>
+          <div class="metric-box"><span>Puncak / Titik</span><strong>${peak} mdpl</strong></div>
+        `;
+
+        document.getElementById("detail-events").innerHTML = relatedList.map(item => {
+          const itemMeta = item.meta || null;
+          const targetIdx = itemMeta && typeof itemMeta.eventIndex === "number" ? itemMeta.eventIndex : safeIdx;
+          return `
+            <div class="detail-ev-card ${targetIdx === safeIdx ? "is-selected" : ""}">
+              <div class="detail-ev-title">${esc(item.nama)}</div>
+              <div class="detail-ev-meta">${esc(item.lok)} &bull; ${esc(item.tgl)} &bull; ${esc(item.kat)} &bull; ${esc(item.jenis)}</div>
+              <div class="detail-ev-actions">
+                <button type="button" class="chip-btn open-route-direct ${targetIdx === safeIdx ? "is-active" : ""}" data-ev-idx="${targetIdx}">Buka Item</button>
+                <button type="button" class="chip-btn focus-city-btn" data-city="${escAttr(extractCity(item.lok))}">Lihat di Peta</button>
+                <button type="button" class="chip-btn book-ev-btn" data-name="${escAttr(item.nama)}" data-date="${escAttr(item.tgl)}">Pesan Foto</button>
+              </div>
+            </div>`;
+        }).join("");
+
+        detailPage.hidden = false;
+        detailPage.scrollTop = 0;
+        renderRouteWebGIS(iso, 0);
+        draw3D(iso, peak);
+        drawRidge(iso);
+      }
+
+      function openDetail(iso) {
+        const list = dateToEvents.get(iso);
+        if (!list || !list.length) return;
+        const firstId = typeof list[0].id === "number" ? list[0].id : 0;
+        openRouteDetailByIndex(firstId, iso);
+      }
+
+      const webgisLeafletEl = document.getElementById("webgis-leaflet");
+      const webgisCanvasEl = document.getElementById("webgis-canvas");
+      const webgisTooltipEl = document.getElementById("webgis-tooltip");
+      const webgisBasemapSelect = document.getElementById("webgis-basemap");
+      const webgisWaypointsEl = document.getElementById("webgis-waypoints");
+      const webgisCoordsHudEl = document.getElementById("webgis-coords-hud");
+      const webgisTitleEl = document.getElementById("webgis-route-title");
+
+      let wgMap = null, wgTrackGroup = null, wgPinGroup = null, wgTileLayer = null;
+      let wgShowTrack = true, wgShowPins = true, wgLocalPanX = 0, wgLocalPanY = 0, wgLocalZoom = 1;
+      let wgHitPoints = [], currentGisData = null;
+
+      function buildRouteGeoData(evObj) {
+        const meta = (evObj && evObj.meta) || {};
+        const slug = meta.slug || String((evObj && evObj.nama) || "jalur").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        const baseCoords = Array.isArray(meta.coords) ? meta.coords : getCoords(evObj || "");
+        const [lat0, lon0] = baseCoords;
+        const peakM = meta.peakMdpl || 1200;
+        const seed = typeof meta.seed === "number" ? meta.seed : 3.14;
+
+        if (meta.customTrack && Array.isArray(meta.customTrack.trackCoords) && meta.customTrack.trackCoords.length >= 2) {
+          return {
+            title: evObj.nama || meta.customTrack.title || "Rute GPX",
+            center: [lat0, lon0],
+            trackCoords: meta.customTrack.trackCoords,
+            waypoints: customWaypointsBySlug.get(slug) || meta.customTrack.waypoints || []
+          };
+        }
+
+        const trackCoords = [];
+        const steps = 44;
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * Math.PI * 2;
+          const radial = 0.016 + 0.007 * Math.sin(t * 2 + seed) + 0.003 * Math.cos(t * 3 - seed);
+          trackCoords.push([+(lat0 + Math.sin(t) * radial).toFixed(6), +(lon0 + Math.cos(t) * radial * 1.15).toFixed(6)]);
+        }
+
+        const waypoints = customWaypointsBySlug.get(slug) || [
+          { code: "ST", name: "Start / Titik Kumpul", lat: trackCoords[0][0], lon: trackCoords[0][1], ele: Math.max(20, peakM - 450), isPeak: false },
+          { code: "P1", name: "Pos 1 / Water Station", lat: trackCoords[11][0], lon: trackCoords[11][1], ele: Math.max(30, peakM - 220), isPeak: false },
+          { code: "PK", name: `Checkpoint Utama (${peakM} mdpl)`, lat: trackCoords[22][0], lon: trackCoords[22][1], ele: peakM, isPeak: true },
+          { code: "FN", name: "Finis", lat: trackCoords[33][0], lon: trackCoords[33][1], ele: Math.max(20, peakM - 380), isPeak: false }
+        ];
+
+        return { title: evObj.nama || "Rute Event", center: [lat0, lon0], trackCoords, waypoints };
+      }
+
+      function renderWaypointChips(waypoints) {
+        if (!webgisWaypointsEl) return;
+        webgisWaypointsEl.innerHTML = waypoints.map((wp, idx) =>
+          `<button type="button" class="chip-btn wg-wp-btn ${wp.isPeak ? "is-active" : ""}" data-wp-idx="${idx}">${esc(wp.code)} &bull; ${esc(wp.name)}</button>`
+        ).join("");
+      }
+
+      function drawWebGisLocalCanvas(data) {
+        if (!webgisCanvasEl || !data) return;
+        const stage = document.getElementById("webgis-stage");
+        const w = stage.clientWidth || 520;
+        const h = stage.clientHeight || 310;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        webgisCanvasEl.width = w * dpr;
+        webgisCanvasEl.height = h * dpr;
+        const ctx = webgisCanvasEl.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#f2f0e8";
+        ctx.fillRect(0, 0, w, h);
+
+        const allPts = [...data.trackCoords, ...data.waypoints.map(wp => [wp.lat, wp.lon])];
+        let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+        allPts.forEach(([la, lo]) => {
+          if (la < minLat) minLat = la; if (la > maxLat) maxLat = la;
+          if (lo < minLon) minLon = lo; if (lo > maxLon) maxLon = lo;
+        });
+        const spanLat = Math.max(0.015, (maxLat - minLat) * 1.45);
+        const spanLon = Math.max(0.015, (maxLon - minLon) * 1.45);
+        const midLat = (minLat + maxLat) * 0.5, midLon = (minLon + maxLon) * 0.5;
+
+        function toXY(lat, lon) {
+          const nx = (lon - (midLon - spanLon * 0.5)) / spanLon;
+          const ny = 1 - (lat - (midLat - spanLat * 0.5)) / spanLat;
+          const bx = 28 + nx * (w - 56), by = 24 + ny * (h - 48);
+          return { x: w * 0.5 + (bx - w * 0.5) * wgLocalZoom + wgLocalPanX, y: h * 0.5 + (by - h * 0.5) * wgLocalZoom + wgLocalPanY };
+        }
+
+        const centerPt = toXY(midLat, midLon);
+        for (let r = 1; r <= 6; r++) {
+          ctx.beginPath();
+          const radBase = r * 24 * wgLocalZoom;
+          for (let s = 0; s <= 48; s++) {
+            const ang = (s / 48) * Math.PI * 2;
+            const wave = 1 + 0.12 * Math.sin(ang * 3 + r);
+            const px = centerPt.x + Math.cos(ang) * radBase * wave;
+            const py = centerPt.y + Math.sin(ang) * radBase * 0.85 * wave;
+            if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = "rgba(27, 67, 50, 0.14)";
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+
+        wgHitPoints = [];
+        if (wgShowTrack && data.trackCoords.length > 1) {
+          ctx.beginPath();
+          data.trackCoords.forEach(([la, lo], i) => { const p = toXY(la, lo); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+        }
+        if (wgShowPins) {
+          const accentHex = state.rubric === "fun-run" ? "#0f4c81" : "#1b4332";
+          const secHex = state.rubric === "fun-run" ? "#e05a2b" : "#c45c2e";
+          data.waypoints.forEach(wp => {
+            const p = toXY(wp.lat, wp.lon);
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, wp.isPeak ? 7 : 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = wp.isPeak ? accentHex : secHex;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "#ffffff";
+            ctx.stroke();
+            ctx.font = "600 10.5px -apple-system, sans-serif";
+            ctx.fillStyle = "#161a18";
+            ctx.fillText(`${wp.code}: ${wp.name}`, p.x + 8, p.y + 3);
+            wgHitPoints.push({ x: p.x, y: p.y, r: 10, wp });
+          });
+        }
+      }
+
+      function syncWebGisLeaflet(data) {
+        if (!wgMap || !window.L || !data) return;
+        if (!wgTrackGroup) wgTrackGroup = L.layerGroup().addTo(wgMap);
+        if (!wgPinGroup) wgPinGroup = L.layerGroup().addTo(wgMap);
+        wgTrackGroup.clearLayers();
+        wgPinGroup.clearLayers();
+
+        if (wgShowTrack && data.trackCoords.length > 1) {
+          const poly = L.polyline(data.trackCoords, { color: "#38bdf8", weight: 3.5, opacity: 0.96 }).addTo(wgTrackGroup);
+          wgMap.fitBounds(poly.getBounds(), { padding: [24, 24] });
+        } else {
+          wgMap.setView(data.center, 13);
+        }
+
+        if (wgShowPins) {
+          data.waypoints.forEach(wp => {
+            const icon = L.divIcon({
+              className: "",
+              html: `<div class="webgis-pin ${wp.isPeak ? "is-peak" : ""}"><span>${esc(wp.code)}</span></div>`,
+              iconSize: [22, 22],
+              iconAnchor: [11, 22]
+            });
+            const m = L.marker([wp.lat, wp.lon], { icon }).addTo(wgPinGroup);
+            const eleText = wp.ele ? ` (${wp.ele} mdpl)` : "";
+            m.bindTooltip(`${wp.name}${eleText}`);
+            m.on("click", () => { webgisCoordsHudEl.textContent = `${wp.name}${eleText} • ${wp.lat.toFixed(4)}, ${wp.lon.toFixed(4)}`; });
+          });
+        }
+      }
+
+      function renderRouteWebGIS(iso, evIndexInDay) {
+        const activeEv = getActiveEventObj();
+        const list = dateToEvents.get(iso) || [];
+        const targetEv = activeEv || list[evIndexInDay] || list[0];
+        if (!targetEv) return;
+        currentGisData = buildRouteGeoData(targetEv);
+        wgLocalPanX = 0; wgLocalPanY = 0; wgLocalZoom = 1;
+        webgisTitleEl.textContent = currentGisData.title;
+        webgisCoordsHudEl.textContent = `Pusat: ${currentGisData.center[0].toFixed(4)}, ${currentGisData.center[1].toFixed(4)}`;
+        renderWaypointChips(currentGisData.waypoints);
+
+        const mode = webgisBasemapSelect.value;
+        if (mode === "vector") {
+          webgisLeafletEl.style.display = "none";
+          webgisCanvasEl.style.display = "block";
+          drawWebGisLocalCanvas(currentGisData);
+          return;
+        }
+        webgisCanvasEl.style.display = "none";
+        webgisLeafletEl.style.display = "block";
+        loadLeaflet(() => {
+          if (!wgMap) wgMap = L.map("webgis-leaflet", { zoomControl: false, attributionControl: true }).setView(currentGisData.center, 13);
+          const cfg = BASEMAP_CONFIG[mode];
+          if (cfg) {
+            if (wgTileLayer) wgMap.removeLayer(wgTileLayer);
+            wgTileLayer = L.tileLayer(cfg.url, cfg.options).addTo(wgMap);
+          }
+          setTimeout(() => { wgMap.invalidateSize(); syncWebGisLeaflet(currentGisData); }, 50);
+        });
+      }
+
+      webgisBasemapSelect.addEventListener("change", () => { if (currentGisData && state.activeIso) renderRouteWebGIS(state.activeIso, 0); });
+      document.getElementById("wg-toggle-track").addEventListener("click", function() { wgShowTrack = !wgShowTrack; this.classList.toggle("is-active", wgShowTrack); if (currentGisData) (webgisBasemapSelect.value === "vector" ? drawWebGisLocalCanvas(currentGisData) : syncWebGisLeaflet(currentGisData)); });
+      document.getElementById("wg-toggle-pins").addEventListener("click", function() { wgShowPins = !wgShowPins; this.classList.toggle("is-active", wgShowPins); if (currentGisData) (webgisBasemapSelect.value === "vector" ? drawWebGisLocalCanvas(currentGisData) : syncWebGisLeaflet(currentGisData)); });
+      document.getElementById("wg-fit").addEventListener("click", () => { wgLocalPanX = 0; wgLocalPanY = 0; wgLocalZoom = 1; if (currentGisData) (webgisBasemapSelect.value === "vector" ? drawWebGisLocalCanvas(currentGisData) : syncWebGisLeaflet(currentGisData)); });
+      document.getElementById("wg-zoom-in").addEventListener("click", () => { if (webgisBasemapSelect.value !== "vector" && wgMap) wgMap.zoomIn(); else { wgLocalZoom = Math.min(3.5, +(wgLocalZoom * 1.25).toFixed(2)); if (currentGisData) drawWebGisLocalCanvas(currentGisData); } });
+      document.getElementById("wg-zoom-out").addEventListener("click", () => { if (webgisBasemapSelect.value !== "vector" && wgMap) wgMap.zoomOut(); else { wgLocalZoom = Math.max(0.7, +(wgLocalZoom / 1.25).toFixed(2)); if (currentGisData) drawWebGisLocalCanvas(currentGisData); } });
+      document.getElementById("wg-zoom-reset").addEventListener("click", () => { wgLocalPanX = 0; wgLocalPanY = 0; wgLocalZoom = 1; if (webgisBasemapSelect.value !== "vector" && wgMap && currentGisData) syncWebGisLeaflet(currentGisData); else if (currentGisData) drawWebGisLocalCanvas(currentGisData); });
+
+      let wgPanning = false, wgPanOrigin = { x: 0, y: 0 };
+      webgisCanvasEl.addEventListener("pointerdown", e => { wgPanning = true; wgPanOrigin = { x: e.clientX - wgLocalPanX, y: e.clientY - wgLocalPanY }; webgisCanvasEl.setPointerCapture(e.pointerId); });
+      webgisCanvasEl.addEventListener("pointermove", e => {
+        const rect = webgisCanvasEl.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        if (wgPanning && currentGisData) { wgLocalPanX = e.clientX - wgPanOrigin.x; wgLocalPanY = e.clientY - wgPanOrigin.y; drawWebGisLocalCanvas(currentGisData); return; }
+        const hit = wgHitPoints.find(p => Math.hypot(p.x - mx, p.y - my) <= p.r);
+        if (hit) {
+          webgisTooltipEl.style.display = "block";
+          webgisTooltipEl.style.left = Math.min(rect.width - 190, mx + 10) + "px";
+          webgisTooltipEl.style.top = Math.max(8, my - 28) + "px";
+          webgisTooltipEl.innerHTML = `<strong>${esc(hit.wp.name)}</strong><br>${hit.wp.ele ? `${hit.wp.ele} mdpl • ` : ""}${hit.wp.lat.toFixed(4)}, ${hit.wp.lon.toFixed(4)}`;
+        } else webgisTooltipEl.style.display = "none";
+      });
+      webgisCanvasEl.addEventListener("pointerup", () => { wgPanning = false; });
+
+      webgisWaypointsEl.addEventListener("click", e => {
+        const btn = e.target.closest(".wg-wp-btn");
+        if (!btn || !currentGisData) return;
+        const wp = currentGisData.waypoints[parseInt(btn.getAttribute("data-wp-idx"), 10)];
+        if (!wp) return;
+        const eleText = wp.ele ? ` (${wp.ele} mdpl)` : "";
+        webgisCoordsHudEl.textContent = `${wp.name}${eleText} • ${wp.lat.toFixed(4)}, ${wp.lon.toFixed(4)}`;
+        if (webgisBasemapSelect.value !== "vector" && wgMap) wgMap.setView([wp.lat, wp.lon], Math.max(14, wgMap.getZoom()));
+      });
+
+      let drag3 = false, last3 = { x: 0, y: 0 };
+      canvas3d.addEventListener("pointerdown", e => { drag3 = true; last3 = { x: e.clientX, y: e.clientY }; canvas3d.setPointerCapture(e.pointerId); });
+      canvas3d.addEventListener("pointermove", e => {
+        if (!drag3 || !state.activeIso) return;
+        state.yaw += (e.clientX - last3.x) * 0.012;
+        state.pitch = Math.max(-0.35, Math.min(1.25, state.pitch + (e.clientY - last3.y) * 0.01));
+        last3 = { x: e.clientX, y: e.clientY };
+        draw3D(state.activeIso, computePeakForIso(state.activeIso));
+      });
+      canvas3d.addEventListener("pointerup", () => { drag3 = false; });
+      canvas3d.addEventListener("wheel", e => {
+        e.preventDefault();
+        if (!state.activeIso) return;
+        state.zoom3d = Math.max(0.6, Math.min(2.2, +(state.zoom3d + (e.deltaY < 0 ? 0.12 : -0.12)).toFixed(2)));
+        draw3D(state.activeIso, computePeakForIso(state.activeIso));
+      }, { passive: false });
+
+      document.getElementById("t3d-iso").addEventListener("click", () => { state.yaw = 0.72; state.pitch = 0.48; if (state.activeIso) draw3D(state.activeIso, computePeakForIso(state.activeIso)); });
+      document.getElementById("t3d-top").addEventListener("click", () => { state.pitch = 1.18; if (state.activeIso) draw3D(state.activeIso, computePeakForIso(state.activeIso)); });
+      document.getElementById("t3d-wire").addEventListener("click", function() { state.wireOnly = !state.wireOnly; this.classList.toggle("is-active", state.wireOnly); if (state.activeIso) draw3D(state.activeIso, computePeakForIso(state.activeIso)); });
+      document.getElementById("t3d-reset").addEventListener("click", () => { state.yaw = 0.72; state.pitch = 0.48; state.zoom3d = 1.0; state.wireOnly = false; document.getElementById("t3d-wire").classList.remove("is-active"); if (state.activeIso) draw3D(state.activeIso, computePeakForIso(state.activeIso)); });
+
+      document.getElementById("detail-back").addEventListener("click", () => { detailPage.hidden = true; state.activeIso = null; });
+      document.getElementById("detail-to-calendar").addEventListener("click", () => {
+        const yr = state.activeIso ? parseInt(state.activeIso.slice(0, 4), 10) : state.calYear;
+        if (yr === 2026 || yr === 2027) {
+          state.calYear = yr;
+          document.querySelectorAll(".yr-btn").forEach(b => b.classList.toggle("is-active", parseInt(b.getAttribute("data-year"), 10) === yr));
+          renderCalendar();
+        }
+        detailPage.hidden = true; state.activeIso = null;
+        document.getElementById("sec-kalender").scrollIntoView({ behavior: "smooth" });
+      });
+
+      document.getElementById("prev-route-btn").addEventListener("click", () => {
+        const evList = getCurrentEvents();
+        if (!evList.length) return;
+        openRouteDetailByIndex(((typeof state.activeEventIndex === "number" ? state.activeEventIndex : 0) - 1 + evList.length) % evList.length);
+      });
+      document.getElementById("next-route-btn").addEventListener("click", () => {
+        const evList = getCurrentEvents();
+        if (!evList.length) return;
+        openRouteDetailByIndex(((typeof state.activeEventIndex === "number" ? state.activeEventIndex : 0) + 1) % evList.length);
+      });
+
+      document.querySelectorAll(".rubric-btn").forEach(btn => {
+        btn.addEventListener("click", () => applyRubricThemeAndPage(btn.getAttribute("data-rubric"), true));
+      });
+      document.getElementById("switch-rubric-cta").addEventListener("click", () => {
+        applyRubricThemeAndPage(RUBRIC_META[state.rubric].otherRubric, true);
+      });
+      document.getElementById("brand-home-btn").addEventListener("click", () => {
+        applyRubricThemeAndPage("fun-trekking", true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      window.addEventListener("hashchange", () => applyRubricThemeAndPage(detectInitialRubricFromHash(), false));
+
+      cityListEl.addEventListener("click", e => {
+        const rBtn = e.target.closest(".open-route-direct");
+        if (rBtn) openRouteDetailByIndex(parseInt(rBtn.getAttribute("data-ev-idx"), 10));
+      });
+      calendarGridEl.addEventListener("click", e => {
+        const b = e.target.closest("[data-iso]");
+        if (b) openDetail(b.getAttribute("data-iso"));
+      });
+      detailPage.addEventListener("click", e => {
+        const rBtn = e.target.closest(".open-route-direct");
+        if (rBtn) { openRouteDetailByIndex(parseInt(rBtn.getAttribute("data-ev-idx"), 10)); return; }
+        const fBtn = e.target.closest(".focus-city-btn");
+        if (fBtn) { state.selectedCity = fBtn.getAttribute("data-city"); state.page = 1; detailPage.hidden = true; renderAll(); document.getElementById("sec-peta").scrollIntoView({ behavior: "smooth" }); return; }
+        const bBtn = e.target.closest(".book-ev-btn");
+        if (bBtn) { document.getElementById("bk-event").value = bBtn.getAttribute("data-name") || ""; document.getElementById("bk-date").value = bBtn.getAttribute("data-date") || ""; detailPage.hidden = true; document.getElementById("booking-box").scrollIntoView({ behavior: "smooth" }); }
+      });
+
+      searchInput.addEventListener("input", () => { state.search = searchInput.value; state.page = 1; renderAll(); });
+      jenisSelect.addEventListener("change", () => { state.jenis = jenisSelect.value; state.page = 1; renderAll(); });
+      tahunSelect.addEventListener("change", () => { state.tahun = tahunSelect.value; state.page = 1; renderAll(); });
+      clearCityBtn.addEventListener("click", () => { state.selectedCity = ""; state.page = 1; renderAll(); });
+      resetBtn.addEventListener("click", () => {
+        state.search = ""; state.jenis = ""; state.tahun = ""; state.selectedCity = ""; state.page = 1;
+        searchInput.value = ""; jenisSelect.value = ""; tahunSelect.value = "";
+        renderAll();
+      });
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          const el = document.getElementById(btn.getAttribute("data-target"));
+          if (el) el.scrollIntoView({ behavior: "smooth" });
+        });
+      });
+
+      document.getElementById("jump-booking").addEventListener("click", e => { e.preventDefault(); document.getElementById("booking-box").scrollIntoView({ behavior: "smooth" }); });
+      document.getElementById("back-top").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+      document.getElementById("booking-form").addEventListener("submit", e => {
+        e.preventDefault();
+        document.getElementById("booking-result").textContent = `Pengajuan ${document.getElementById("bk-event").value.trim()} (${document.getElementById("bk-date").value.trim()}) — ${document.getElementById("bk-pkg").value}.`;
+      });
+
+      function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+      function escAttr(s) { return esc(s).replace(/'/g, "&#39;"); }
+
+      function renderAll() {
+        const filtered = getFiltered();
+        const groups = groupByCity(filtered);
+        if (state.mapMode === "vector") drawVectorMap(groups);
+        else syncLeaflet(groups);
+        renderDirectory(groups, filtered.length);
+        drawTopo();
+      }
+
+      applyRubricThemeAndPage(state.rubric, false);
+      window.addEventListener("resize", () => {
+        renderAll();
+        if (leafletMap && state.mapMode !== "vector") leafletMap.invalidateSize();
+        if (!detailPage.hidden && state.activeIso) {
+          draw3D(state.activeIso, computePeakForIso(state.activeIso));
+          drawRidge(state.activeIso);
+          if (currentGisData) {
+            if (webgisBasemapSelect.value === "vector") drawWebGisLocalCanvas(currentGisData);
+            else if (wgMap) wgMap.invalidateSize();
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
