@@ -3,11 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=web-un-schedules.html">
   <title>fun schedules — fun run</title>
-  <script>window.location.replace(new URL("web-un-schedules.html", window.location.href).href);</script>
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    iframe { width: 100%; height: 100%; border: 0; display: block; }
+  </style>
 </head>
 <body>
-  <p>Membuka situs <a href="web-un-schedules.html">fun schedules — fun run</a>…</p>
+  <iframe id="site" title="fun schedules — fun run" src="web-un-schedules.html"></iframe>
+  <script>
+    const frame = document.getElementById("site");
+    frame.addEventListener("load", () => {
+      try {
+        const doc = frame.contentDocument;
+        if (!doc) return;
+        doc.querySelectorAll('a[href]').forEach((link) => {
+          const href = link.getAttribute("href") || "";
+          if (/jadwallari\.id/i.test(href)) {
+            link.removeAttribute("target");
+            link.setAttribute("href", "./");
+          }
+        });
+      } catch (_) {
+        // Fallback jika browser membatasi akses frame.
+      }
+    });
+  </script>
 </body>
 </html>
