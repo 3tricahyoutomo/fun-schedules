@@ -3,26 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>fun schedules — fun run</title>
+  <title>fun schedules — Fun Run &amp; Fun Trekking</title>
   <style>
     html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
     iframe { width: 100%; height: 100%; border: 0; display: block; }
   </style>
 </head>
 <body>
-  <iframe id="site" title="fun schedules — fun run" src="web-un-schedules.html"></iframe>
+  <iframe id="site" title="fun schedules — Fun Run &amp; Fun Trekking" src="fun%20rundantreking.html"></iframe>
   <script>
     const frame = document.getElementById("site");
 
-    function removeActiveLinks(doc) {
-      doc.querySelectorAll("a[href], [onclick]").forEach((element) => {
-        if (element.tagName === "A") {
-          element.removeAttribute("target");
-          element.setAttribute("href", "./");
-        }
-        if (element.hasAttribute("onclick")) {
-          element.removeAttribute("onclick");
-        }
+    function routeExternalReferencesToHome(doc) {
+      doc.querySelectorAll('a[href*="jadwallari.id" i]').forEach((link) => {
+        link.removeAttribute("target");
+        link.setAttribute("href", "./");
       });
     }
 
@@ -30,11 +25,12 @@
       try {
         const doc = frame.contentDocument;
         if (!doc) return;
-        removeActiveLinks(doc);
-
-        const observer = new MutationObserver(() => removeActiveLinks(doc));
-        observer.observe(doc.body, { childList: true, subtree: true, attributes: true });
-      } catch (_) {}
+        routeExternalReferencesToHome(doc);
+        new MutationObserver(() => routeExternalReferencesToHome(doc))
+          .observe(doc.body, { childList: true, subtree: true, attributes: true });
+      } catch (_) {
+        // If same-origin access is unavailable, the page itself still loads normally.
+      }
     });
   </script>
 </body>
